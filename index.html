@@ -35,6 +35,7 @@
     .toolbar {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
       margin-top: 12px;
     }
@@ -54,6 +55,24 @@
       background: #fff;
       color: var(--azul-oscuro);
       border-color: var(--borde);
+    }
+    button.activo-toggle {
+      background: var(--amarillo);
+      color: #111;
+      border-color: var(--amarillo);
+    }
+    select.vel-select {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--borde);
+      background: #fff;
+      color: var(--azul-oscuro);
+      font-weight: 600;
+    }
+    .estado-audio {
+      font-size: 0.85rem;
+      opacity: 0.92;
+      margin-left: 4px;
     }
     .grid {
       display: grid;
@@ -160,8 +179,19 @@
         <button id="btn-instalar" type="button">Instalar app</button>
         <button id="btn-letra" class="sec" type="button">Letra grande</button>
         <button id="btn-ensayo" class="sec" type="button">Modo ensayo</button>
-        <button id="btn-auto" class="sec" type="button">Auto-scroll: OFF</button>
+        <button id="btn-audio-scroll" class="sec" type="button" aria-pressed="false">
+          Audio + Auto-scroll: OFF
+        </button>
+        <select id="sel-velocidad" class="vel-select" aria-label="Velocidad de auto-scroll">
+          <option value="1">Vel. 1 · Muy lenta</option>
+          <option value="2" selected>Vel. 2 · Lenta (ensayo)</option>
+          <option value="3">Vel. 3 · Media</option>
+          <option value="4">Vel. 4 · Rápida</option>
+          <option value="5">Vel. 5 · Muy rápida</option>
+        </select>
+        <span id="estado-audio" class="estado-audio">Audio listo</span>
       </div>
+      <audio id="reproductor-cancion" preload="metadata"></audio>
       <div id="guia-ios">
         En iPhone/iPad (Safari): tocá <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.
       </div>
@@ -206,16 +236,128 @@
       "19. Bar Roma", "20. Popurrí de Infantiles"
     ];
 
+    // Completá acá la ruta de cada archivo de audio en tu carpeta "audio/" del repositorio
+    const AUDIOS = {
+      "1. Y esto qué es ¿verdurita?": "audio/01-y-esto-que-es-verdurita.mp3",
+      "2. Retirada": "",
+      "3. Uno": "",
+      "4. Popurrí El Trapito y la Verdurita": "",
+      "5. Mi Serenata Sincera": "",
+      "6. Mística del Barrio de La Boca": "",
+      "7. Mi Barrio": "",
+      "8. Los Tenores - Funí Culí, Funí Culá": "",
+      "9. Marcha del Trapito": "",
+      "10. Los Nenes 1": "audio/10-los-nenes-1.mp3",
+      "11. El Trapito": "",
+      "12. La Verdurita": "",
+      "13. Descriptiva": "",
+      "14. Cumpleaños de La Boca": "",
+      "15. Crítica": "",
+      "16. Canción de la Amistad": "",
+      "17. Canción de Calle": "",
+      "18. A que Sí": "",
+      "19. Bar Roma": "",
+      "20. Popurrí de Infantiles": ""
+    };
+
     const LETRAS = {
       "1. Y esto qué es ¿verdurita?": "Letra y música: José Di Clemente\n\nEsto que os preguntareís\nes verdurita o es “carrota” pa´ comer…\nLos ojos van con gran afán\ndetrás la roja zanahoria del querer…\nDel carnaval, recuerdo fiel\n¿quién la “carrota” comerá el cincuenta y seis?\nY entre las chicas, de las más bonita\nes la verdurita que le causará placer.\n\nY esto qué es ¿verdurita?\nes para las chicas bonitas,\nla “carrota” es para refrescarlas\ny nuestra pasión para adorarlas.\nSigue el carnaval locamente\nhaznos divertir buenamente,\nasnos que no quieren verduritas\nquieren con… quistas hacer.\n\nDe Nardo fui hoy a comprar\ny el verdulero no hizo más que ponderar\nla verdurita que mostró\ny no era más que una “carrota” colosal.\nMujeres vi, palidecer\nmirar con ansia la verdura angelical…\nY hasta las viejas vi mirar con pena\npues la edad condena hoy tan solo a recordar.\n\nLuego, cuando nos retiramos,\nA usted recordaremos,\nPor toda su bondad,\nMayor felicidad…"
+    };
+
+    // Píxeles por segundo según velocidad (1 a 5), con nivel 2 como base tranquila de ensayo
+    const VELOCIDADES_PX_SEG = {
+      1: 11,
+      2: 18,
+      3: 27,
+      4: 38,
+      5: 52
     };
 
     const listaEl = document.getElementById("lista-canciones");
     const buscadorEl = document.getElementById("buscador");
     const tituloEl = document.getElementById("titulo-cancion");
     const letraEl = document.getElementById("letra-cancion");
+    const btnAudioScroll = document.getElementById("btn-audio-scroll");
+    const selVelocidad = document.getElementById("sel-velocidad");
+    const estadoAudioEl = document.getElementById("estado-audio");
+    const audioEl = document.getElementById("reproductor-cancion");
+
     let actual = CANCIONES[0];
-    let timerScroll = null;
+    let activoScroll = false;
+    let rafId = null;
+    let ultimoCuadro = null;
+    let acumuladoPx = 0;
+
+    function actualizarEstado(texto) {
+      estadoAudioEl.textContent = texto;
+    }
+
+    function obtenerVelocidadPxSeg() {
+      const nivel = Number(selVelocidad.value) || 2;
+      return VELOCIDADES_PX_SEG[nivel] || VELOCIDADES_PX_SEG[2];
+    }
+
+    function pasoScroll(timestamp) {
+      if (!activoScroll) return;
+      if (ultimoCuadro === null) ultimoCuadro = timestamp;
+
+      const dtSeg = Math.min((timestamp - ultimoCuadro) / 1000, 0.25);
+      ultimoCuadro = timestamp;
+
+      acumuladoPx += obtenerVelocidadPxSeg() * dtSeg;
+      const enterosPx = Math.trunc(acumuladoPx);
+      if (enterosPx !== 0) {
+        letraEl.scrollTop += enterosPx;
+        acumuladoPx -= enterosPx;
+      }
+
+      rafId = requestAnimationFrame(pasoScroll);
+    }
+
+    function iniciarScroll() {
+      if (activoScroll) return;
+      activoScroll = true;
+      ultimoCuadro = null;
+      acumuladoPx = 0;
+      btnAudioScroll.setAttribute("aria-pressed", "true");
+      btnAudioScroll.classList.remove("sec");
+      btnAudioScroll.classList.add("activo-toggle");
+      btnAudioScroll.textContent = "Audio + Auto-scroll: ON";
+      rafId = requestAnimationFrame(pasoScroll);
+    }
+
+    function detenerScroll({ volverArriba = false } = {}) {
+      activoScroll = false;
+      ultimoCuadro = null;
+      acumuladoPx = 0;
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      btnAudioScroll.setAttribute("aria-pressed", "false");
+      btnAudioScroll.classList.remove("activo-toggle");
+      btnAudioScroll.classList.add("sec");
+      btnAudioScroll.textContent = "Audio + Auto-scroll: OFF";
+      if (volverArriba) {
+        letraEl.scrollTop = 0;
+      }
+    }
+
+    function cargarPistaCancion(tema, { reiniciarPosicion = true } = {}) {
+      audioEl.pause();
+      detenerScroll({ volverArriba: reiniciarPosicion });
+      const ruta = (AUDIOS[tema] || "").trim();
+      if (ruta) {
+        if (audioEl.getAttribute("src") !== ruta) {
+          audioEl.src = ruta;
+        }
+        actualizarEstado("Audio listo");
+      } else {
+        audioEl.removeAttribute("src");
+        audioEl.load();
+        actualizarEstado("Sin audio cargado (solo scroll)");
+      }
+    }
 
     function renderLista(filtro = "") {
       listaEl.innerHTML = "";
@@ -233,27 +375,62 @@
       actual = tema;
       tituloEl.textContent = tema;
       letraEl.textContent = LETRAS[tema] || `${tema}\n\nLetra cargada para ensayo de Unión Boquense. Podés sumar o ampliar estrofas en este bloque.`;
-      letraEl.scrollTop = 0;
+      cargarPistaCancion(tema, { reiniciarPosicion: true });
       renderLista(buscadorEl.value);
     }
+
+    btnAudioScroll.onclick = async () => {
+      if (!audioEl.paused || activoScroll) {
+        audioEl.pause();
+        detenerScroll();
+        actualizarEstado("Pausado");
+        return;
+      }
+
+      const ruta = (AUDIOS[actual] || "").trim();
+      if (!ruta) {
+        iniciarScroll();
+        actualizarEstado(`Scroll activo · Vel. ${selVelocidad.value} (sin audio)`);
+        return;
+      }
+
+      if (audioEl.getAttribute("src") !== ruta) {
+        audioEl.src = ruta;
+      }
+
+      try {
+        actualizarEstado("Iniciando audio...");
+        await audioEl.play();
+        iniciarScroll();
+        actualizarEstado(`Reproduciendo · Vel. ${selVelocidad.value}`);
+      } catch (err) {
+        detenerScroll();
+        actualizarEstado("No se pudo reproducir el audio");
+      }
+    };
+
+    selVelocidad.onchange = () => {
+      if (activoScroll) {
+        const hayAudio = !audioEl.paused && Boolean((AUDIOS[actual] || "").trim());
+        actualizarEstado(`${hayAudio ? "Reproduciendo" : "Scroll activo"} · Vel. ${selVelocidad.value}`);
+      }
+    };
+
+    audioEl.onended = () => {
+      detenerScroll();
+      actualizarEstado("Finalizó la pista");
+    };
+
+    audioEl.onpause = () => {
+      if (activoScroll) {
+        detenerScroll();
+        actualizarEstado("Pausado");
+      }
+    };
 
     buscadorEl.oninput = () => renderLista(buscadorEl.value);
     document.getElementById("btn-letra").onclick = () => letraEl.classList.toggle("grande");
     document.getElementById("btn-ensayo").onclick = () => letraEl.classList.toggle("ensayo");
-
-    const btnAuto = document.getElementById("btn-auto");
-    btnAuto.onclick = () => {
-      if (timerScroll) {
-        clearInterval(timerScroll);
-        timerScroll = null;
-        btnAuto.textContent = "Auto-scroll: OFF";
-      } else {
-        timerScroll = setInterval(() => {
-          letraEl.scrollTop += 1;
-        }, 45);
-        btnAuto.textContent = "Auto-scroll: ON";
-      }
-    };
 
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btn-instalar");
