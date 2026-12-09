@@ -404,8 +404,8 @@
         iniciarScroll();
         actualizarEstado(`Reproduciendo · Vel. ${selVelocidad.value}`);
       } catch (err) {
-        detenerScroll();
-        actualizarEstado("No se pudo reproducir el audio");
+        iniciarScroll();
+        actualizarEstado(`Sin audio · Scroll ON · Vel. ${selVelocidad.value}`);
       }
     };
 
