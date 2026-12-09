@@ -39,9 +39,7 @@
       gap: 8px;
       margin-top: 12px;
     }
-    button, input, select, textarea {
-      font: inherit;
-    }
+    button, input, select, textarea { font: inherit; }
     button {
       cursor: pointer;
       border: 1px solid transparent;
@@ -69,9 +67,13 @@
       color: var(--azul-oscuro);
       font-weight: 600;
     }
+    select.vel-select:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
     .estado-audio {
       font-size: 0.85rem;
-      opacity: 0.92;
+      opacity: 0.95;
       margin-left: 4px;
     }
     .grid {
@@ -109,8 +111,21 @@
       color: #fff;
       border-color: var(--azul);
     }
+    .letra-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .letra-acciones {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
     .autor-cancion {
-      margin: 0 0 10px;
+      margin: 0;
       font-size: 0.92rem;
       color: #475569;
       font-weight: 600;
@@ -120,13 +135,13 @@
       background: #fbfcff;
       border: 1px solid var(--borde);
       border-radius: 10px;
-      padding: 16px;
-      min-height: 220px;
-      max-height: 440px;
+      padding: 18px;
+      min-height: 240px;
+      max-height: 460px;
       overflow-y: auto;
       font-size: 1.05rem;
     }
-    .letra-box.grande { font-size: 1.32rem; }
+    .letra-box.grande { font-size: 1.35rem; }
     .letra-box.ensayo {
       background: #0b1320;
       color: #f8fafc;
@@ -142,6 +157,22 @@
       color: #ffffff;
       font-weight: 800;
     }
+    .palabra.cantada {
+      color: var(--amarillo);
+    }
+    .letra-box:not(.ensayo) .palabra.cantada {
+      color: var(--azul);
+      font-weight: 600;
+    }
+    .creditos-rodantes {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px dashed var(--borde);
+      text-align: center;
+      font-size: 0.95rem;
+      opacity: 0.9;
+    }
+    .creditos-rodantes p { margin: 6px 0; }
     .chat-mensajes {
       height: 240px;
       overflow-y: auto;
@@ -184,6 +215,21 @@
       color: #1f2937;
       font-size: 0.9rem;
     }
+    @media print {
+      header, .grid > section:first-child, .grid > section:last-child, .letra-acciones {
+        display: none !important;
+      }
+      body { background: #fff; }
+      .grid { display: block; }
+      .card { border: none; padding: 0; }
+      .letra-box {
+        max-height: none;
+        overflow: visible;
+        border: none;
+        background: #fff !important;
+        color: #111 !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -193,19 +239,23 @@
       <p class="sub">Agrupación Humorística Coral y Musical — La Boca</p>
       <div class="toolbar">
         <button id="btn-instalar" type="button">Instalar app</button>
-        <button id="btn-letra" class="sec" type="button">Letra grande</button>
-        <button id="btn-ensayo" class="sec" type="button">Modo ensayo</button>
+        <button id="btn-ensayo" class="sec" type="button">Modo ensayo: OFF</button>
         <button id="btn-audio-scroll" class="sec" type="button" aria-pressed="false">
           Audio + Auto-scroll: OFF
         </button>
-        <select id="sel-velocidad" class="vel-select" aria-label="Velocidad de auto-scroll">
-          <option value="1">Vel. 1 · Muy lenta</option>
-          <option value="2" selected>Vel. 2 · Lenta (ensayo)</option>
-          <option value="3">Vel. 3 · Media</option>
-          <option value="4">Vel. 4 · Rápida</option>
-          <option value="5">Vel. 5 · Muy rápida</option>
+        <select id="sel-pista" class="vel-select" aria-label="Modo de pistas de audio">
+          <option value="ambas" selected>Pistas: Voz + Instrumental</option>
+          <option value="voz">Pista: Solo Voz</option>
+          <option value="instrumental">Pista: Solo Instrumental</option>
         </select>
-        <span id="estado-audio" class="estado-audio">Audio listo</span>
+        <select id="sel-velocidad" class="vel-select" aria-label="Velocidad de lectura en ensayo">
+          <option value="0.7">Vel. 1 · 0.7x (Muy lenta)</option>
+          <option value="0.85">Vel. 2 · 0.85x (Lenta)</option>
+          <option value="1" selected>Vel. 3 · 1.0x (Normal)</option>
+          <option value="1.2">Vel. 4 · 1.2x (Ágil)</option>
+          <option value="1.4">Vel. 5 · 1.4x (Rápida)</option>
+        </select>
+        <span id="estado-audio" class="estado-audio">Audio OFF · Ensayo 1.0x</span>
       </div>
       <audio id="reproductor-cancion" preload="metadata"></audio>
       <div id="guia-ios">
@@ -217,13 +267,22 @@
   <main class="wrap grid">
     <section class="card">
       <strong>Cancionero con audio (10 temas)</strong>
-      <input id="buscador" type="text" placeholder="Buscar canción..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
+      <input id="buscador" type="text" placeholder="Buscar canción o palabra..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
       <div id="lista-canciones" class="lista-canciones"></div>
     </section>
 
     <section class="card">
-      <h2 id="titulo-cancion" style="margin:0 0 4px;"></h2>
-      <p id="autor-cancion" class="autor-cancion"></p>
+      <div class="letra-header">
+        <div>
+          <h2 id="titulo-cancion" style="margin:0 0 4px;"></h2>
+          <p id="autor-cancion" class="autor-cancion"></p>
+        </div>
+        <div class="letra-acciones">
+          <button id="btn-letra" class="sec" type="button">Agrandar letra</button>
+          <button id="btn-copiar" class="sec" type="button">Copiar letra</button>
+          <button id="btn-pdf" class="sec" type="button">Descargar PDF</button>
+        </div>
+      </div>
       <div id="letra-cancion" class="letra-box"></div>
     </section>
 
@@ -241,6 +300,7 @@
 
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
     const CANCIONES = [
       "2. Retirada",
@@ -255,6 +315,7 @@
       "19. Bar Roma"
     ];
 
+    // Soporta ruta directa string o objeto { voz, instrumental } con ambos archivos separados
     const AUDIOS = {
       "2. Retirada": "audio02-retirada.mp3.mpeg",
       "3. Uno": "07 - UNO.mp3.mpeg",
@@ -268,9 +329,16 @@
       "19. Bar Roma": "19 - BAR ROMA.mp3.mpeg"
     };
 
+    const CREDITOS_POR_DEFECTO = [
+      "Agrupación Humorística Coral y Musical Unión Boquense — La Boca",
+      "Ensayo y repertorio coral — Suárez y Caboto",
+      "Agradecimientos especiales a los integrantes, músicos y vecinos del barrio"
+    ];
+
     const LETRAS = {
       "2. Retirada": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Adiós adiós nos vamos ya
 nos despedimos otra vez
 cantando así con emoción
@@ -293,6 +361,7 @@ LARA LA LARA LA LARA LA`
       },
       "3. Uno": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Uno va al mercado con 100 pesos 
 y si compra los fideos no le alcanza para el queso.
 Hoy en día nadie presta nada,
@@ -325,6 +394,7 @@ si no también sonás.`
       },
       "5. Mi Serenata Sincera": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Mi serenata sincera, te brindaré fiel Julieta,
 ven un momento aquí afuera, quiero tocarte las tengo unas dulces canciones, de inspiración delicada.
 Y en esta noche estrellada, no escuchaste al trovador.
@@ -340,6 +410,7 @@ Que en esta noche estrellada, no escuchaste al trovador.`
       },
       "6. Mística del Barrio de La Boca": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Fue cuna de emigrantes de viejos laburantes
 de aquellos que buscando una ilusión
 surcaron por los mares con alma aventurera
@@ -368,6 +439,7 @@ LARARARA LARALARAR LARALARA`
       },
       "8. Los Tenores - Funí Culí, Funí Culá": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Nos vamos para el corso de Barracas, se suspendió, ¡¡que lo parió!!
 Entonces decidimos ir para casa, a descansar y a chupar.
 Pero en la botella ya no había tanto fernet, que vamos a hacer.
@@ -387,6 +459,7 @@ La Comparsa Unión Boquense va a salir de carnaval, la Comparsa Unión Boquense 
       },
       "10. Los Nenes 1": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Unidos estamos todos el día de Carnaval
 deseándoles a los presentes
 mucha mucha felicidad.
@@ -420,6 +493,7 @@ a la barriada en que nació.`
       },
       "15. Crítica": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `Bajo las luces estamos nuevamente
 tras muchos años de ausencia y de silencio, pero traemos nuestra alegría, mucho entusiasmo y el corazón contento.
 Somos muchachos del barrio de La Boca que en esta esquina queremos ofrendar, lindas canciones, música loca que les alegre el carnaval.
@@ -435,6 +509,7 @@ Lara Lara laralala`
       },
       "17. Canción de Calle": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `La comparsa Unión Boquense
 va a salir en carnaval,
 alegrando con sus canciones
@@ -451,6 +526,7 @@ Tararararara  Tararara........`
       },
       "18. A que Sí": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         texto: `A que sí, a que sí, a que sí
 a que sí que les vamos a cantar,
 las canciones del barrio Boquense
@@ -471,20 +547,171 @@ Lara La Lara La larala`
       },
       "19. Bar Roma": {
         autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [
+          { text: "Llegaron", start: 0.25, end: 0.72 },
+          { text: "ya,", start: 0.74, end: 0.98 },
+          { text: "ya", start: 1.00, end: 1.20 },
+          { text: "están", start: 1.22, end: 1.55 },
+          { text: "aquí,", start: 1.57, end: 1.90 },
+          { text: "los", start: 1.92, end: 2.10 },
+          { text: "de", start: 2.12, end: 2.28 },
+          { text: "este", start: 2.30, end: 2.55 },
+          { text: "barrio", start: 2.57, end: 2.95 },
+          { text: "tan", start: 2.97, end: 3.18 },
+          { text: "gentil,", start: 3.20, end: 3.70 },
+          { text: "ya", start: 3.72, end: 3.92 },
+          { text: "están", start: 3.94, end: 4.25 },
+          { text: "aquí", start: 4.27, end: 4.58 },
+          { text: "llegaron", start: 4.60, end: 5.05 },
+          { text: "ya,", start: 5.07, end: 5.30 },
+          { text: "para", start: 5.32, end: 5.55 },
+          { text: "brindarnos", start: 5.57, end: 6.10 },
+          { text: "su", start: 6.12, end: 6.30 },
+          { text: "emoción.", start: 6.32, end: 7.05 },
+
+          { text: "Ya", start: 7.30, end: 7.48 },
+          { text: "no", start: 7.50, end: 7.68 },
+          { text: "se", start: 7.70, end: 7.88 },
+          { text: "irán", start: 7.90, end: 8.25 },
+          { text: "se", start: 8.27, end: 8.45 },
+          { text: "quedarán,", start: 8.47, end: 9.05 },
+          { text: "y", start: 9.07, end: 9.20 },
+          { text: "ofrecerán", start: 9.22, end: 9.80 },
+          { text: "al", start: 9.82, end: 9.98 },
+          { text: "recordar,", start: 10.00, end: 10.65 },
+          { text: "a", start: 10.67, end: 10.80 },
+          { text: "los", start: 10.82, end: 11.00 },
+          { text: "que", start: 11.02, end: 11.20 },
+          { text: "antaño", start: 11.22, end: 11.68 },
+          { text: "con", start: 11.70, end: 11.88 },
+          { text: "amor", start: 11.90, end: 12.25 },
+          { text: "y", start: 12.27, end: 12.40 },
+          { text: "gratitud", start: 12.42, end: 12.95 },
+          { text: "lucharon", start: 12.97, end: 13.45 },
+          { text: "siempre", start: 13.47, end: 13.85 },
+          { text: "por", start: 13.87, end: 14.05 },
+          { text: "triunfar.", start: 14.07, end: 14.75 },
+
+          { text: "Esta", start: 15.10, end: 15.38 },
+          { text: "es", start: 15.40, end: 15.58 },
+          { text: "la", start: 15.60, end: 15.75 },
+          { text: "peña", start: 15.77, end: 16.10 },
+          { text: "amigos", start: 16.12, end: 16.55 },
+          { text: "del", start: 16.57, end: 16.75 },
+          { text: "bar", start: 16.77, end: 17.02 },
+          { text: "Roma", start: 17.04, end: 17.55 },
+          { text: "que", start: 17.57, end: 17.75 },
+          { text: "con", start: 17.77, end: 17.95 },
+          { text: "sus", start: 17.97, end: 18.18 },
+          { text: "trinas", start: 18.20, end: 18.62 },
+          { text: "quiere", start: 18.64, end: 18.98 },
+          { text: "homenajear,", start: 19.00, end: 19.80 },
+          { text: "Café", start: 20.00, end: 20.32 },
+          { text: "el", start: 20.34, end: 20.50 },
+          { text: "Trapito,", start: 20.52, end: 21.05 },
+          { text: "Paris", start: 21.07, end: 21.45 },
+          { text: "y", start: 21.47, end: 21.60 },
+          { text: "Yacarino", start: 21.62, end: 22.20 },
+          { text: "y", start: 22.22, end: 22.35 },
+          { text: "tantos", start: 22.37, end: 22.78 },
+          { text: "otros", start: 22.80, end: 23.15 },
+          { text: "que", start: 23.17, end: 23.35 },
+          { text: "ya", start: 23.37, end: 23.55 },
+          { text: "nunca", start: 23.57, end: 23.95 },
+          { text: "volverán.", start: 23.97, end: 24.75 },
+
+          { text: "También", start: 25.10, end: 25.55 },
+          { text: "queremos", start: 25.57, end: 26.02 },
+          { text: "brindarles", start: 26.04, end: 26.58 },
+          { text: "un", start: 26.60, end: 26.78 },
+          { text: "recuerdo", start: 26.80, end: 27.28 },
+          { text: "a", start: 27.30, end: 27.42 },
+          { text: "Espadavequia,", start: 27.44, end: 28.25 },
+          { text: "Banchero", start: 28.27, end: 28.80 },
+          { text: "y", start: 28.82, end: 28.95 },
+          { text: "el", start: 28.97, end: 29.12 },
+          { text: "Tunín,", start: 29.14, end: 29.60 },
+          { text: "que", start: 29.62, end: 29.80 },
+          { text: "con", start: 29.82, end: 30.00 },
+          { text: "sus", start: 30.02, end: 30.22 },
+          { text: "noches", start: 30.24, end: 30.62 },
+          { text: "de", start: 30.64, end: 30.80 },
+          { text: "fugazza", start: 30.82, end: 31.32 },
+          { text: "y", start: 31.34, end: 31.48 },
+          { text: "de", start: 31.50, end: 31.65 },
+          { text: "cantina", start: 31.67, end: 32.15 },
+          { text: "nos", start: 32.17, end: 32.35 },
+          { text: "ofrecieron", start: 32.37, end: 32.92 },
+          { text: "su", start: 32.94, end: 33.12 },
+          { text: "Festín.", start: 33.14, end: 33.85 },
+
+          { text: "También", start: 34.20, end: 34.65 },
+          { text: "queremos", start: 34.67, end: 35.12 },
+          { text: "brindarles", start: 35.14, end: 35.68 },
+          { text: "un", start: 35.70, end: 35.88 },
+          { text: "recuerdo", start: 35.90, end: 36.38 },
+          { text: "a", start: 36.40, end: 36.52 },
+          { text: "Castronuovo,", start: 36.54, end: 37.28 },
+          { text: "Parodi", start: 37.30, end: 37.75 },
+          { text: "y", start: 37.77, end: 37.90 },
+          { text: "alguien", start: 37.92, end: 38.32 },
+          { text: "más,", start: 38.34, end: 38.75 },
+          { text: "que", start: 38.77, end: 38.95 },
+          { text: "con", start: 38.97, end: 39.15 },
+          { text: "sus", start: 39.17, end: 39.38 },
+          { text: "versos", start: 39.40, end: 39.82 },
+          { text: "legaron", start: 39.84, end: 40.32 },
+          { text: "la", start: 40.34, end: 40.50 },
+          { text: "alegría,", start: 40.52, end: 41.08 },
+          { text: "que", start: 41.10, end: 41.28 },
+          { text: "quedará", start: 41.30, end: 41.78 },
+          { text: "para", start: 41.80, end: 42.05 },
+          { text: "la", start: 42.07, end: 42.22 },
+          { text: "prosperidad.", start: 42.24, end: 43.10 },
+
+          { text: "No", start: 43.45, end: 43.68 },
+          { text: "olviden", start: 43.70, end: 44.14 },
+          { text: "nunca", start: 44.16, end: 44.54 },
+          { text: "que", start: 44.56, end: 44.74 },
+          { text: "en", start: 44.76, end: 44.90 },
+          { text: "el", start: 44.92, end: 45.06 },
+          { text: "Barrio", start: 45.08, end: 45.48 },
+          { text: "de", start: 45.50, end: 45.66 },
+          { text: "la", start: 45.68, end: 45.84 },
+          { text: "Boca,", start: 45.86, end: 46.40 },
+          { text: "fiel", start: 46.42, end: 46.72 },
+          { text: "a", start: 46.74, end: 46.86 },
+          { text: "su", start: 46.88, end: 47.06 },
+          { text: "estilo", start: 47.08, end: 47.48 },
+          { text: "siempre", start: 47.50, end: 47.88 },
+          { text: "tan", start: 47.90, end: 48.10 },
+          { text: "tradicional,", start: 48.12, end: 48.95 },
+          { text: "y", start: 48.97, end: 49.10 },
+          { text: "Unión", start: 49.12, end: 49.50 },
+          { text: "Boquense", start: 49.52, end: 50.10 },
+          { text: "con", start: 50.12, end: 50.30 },
+          { text: "todos", start: 50.32, end: 50.66 },
+          { text: "los", start: 50.68, end: 50.86 },
+          { text: "vecinos", start: 50.88, end: 51.40 },
+          { text: "festejaremos", start: 51.42, end: 52.16 },
+          { text: "el", start: 52.18, end: 52.34 },
+          { text: "Carnaval.", start: 52.36, end: 53.15 }
+        ],
         texto: `Llegaron ya, ya están aquí, los de este barrio tan gentil, ya están aquí llegaron ya, para brindarnos su emoción.
- 
+
 Ya no se irán se quedarán, y ofrecerán al recordar, a los que antaño con amor y gratitud lucharon siempre por triunfar.
- 
+
 Esta es la peña amigos del bar Roma
 que con sus trinas quiere homenajear,
 Café el Trapito, Paris y Yacarino y tantos
 otros que ya nunca volverán.
- 
+
 También queremos brindarles un recuerdo a Espadavequia, Banchero y el Tunín, que con sus noches de fugazza y de cantina nos ofrecieron su Festín.
- 
+
 También queremos brindarles un recuerdo a Castronuovo, Parodi y alguien más,
 que con sus versos legaron la alegría, que quedará para la prosperidad.
- 
+
 No olviden nunca que en el Barrio de la Boca,
 fiel a su estilo siempre tan tradicional,
 y Unión Boquense con todos los vecinos
@@ -492,13 +719,7 @@ festejaremos el Carnaval.`
       }
     };
 
-    const VELOCIDADES_PX_SEG = {
-      1: 11,
-      2: 18,
-      3: 27,
-      4: 38,
-      5: 52
-    };
+    const BASE_PX_SEG = 20;
 
     const listaEl = document.getElementById("lista-canciones");
     const buscadorEl = document.getElementById("buscador");
@@ -506,24 +727,91 @@ festejaremos el Carnaval.`
     const autorEl = document.getElementById("autor-cancion");
     const letraEl = document.getElementById("letra-cancion");
     const btnAudioScroll = document.getElementById("btn-audio-scroll");
+    const btnEnsayo = document.getElementById("btn-ensayo");
+    const selPista = document.getElementById("sel-pista");
     const selVelocidad = document.getElementById("sel-velocidad");
     const estadoAudioEl = document.getElementById("estado-audio");
     const audioEl = document.getElementById("reproductor-cancion");
+    audioEl.preservesPitch = true;
+
+    const instAudioEl = new Audio();
+    instAudioEl.preload = "metadata";
+    instAudioEl.preservesPitch = true;
 
     let actual = CANCIONES[0];
-    let activoScroll = false;
+    let audioActivo = false;
+    let scrollActivo = false;
     let rafId = null;
     let ultimoCuadro = null;
     let acumuladoPx = 0;
     let palabrasSpan = [];
-    let karaokeInterval = null;
+    let tiemposPalabras = [];
     let indicePalabraActual = -1;
 
-    function prepararKaraoke(texto) {
+    function obtenerPistasCancion(tema) {
+      const cfg = AUDIOS[tema];
+      if (!cfg) return { voz: "", instrumental: "" };
+      if (typeof cfg === "string") {
+        return { voz: cfg.trim(), instrumental: "" };
+      }
+      return {
+        voz: (cfg.voz || "").trim(),
+        instrumental: (cfg.instrumental || "").trim()
+      };
+    }
+
+    function fijarVelocidadNormal() {
+      audioEl.playbackRate = 1.0;
+      instAudioEl.playbackRate = 1.0;
+    }
+
+    function actualizarControlesModo() {
+      selVelocidad.disabled = audioActivo;
+      if (audioActivo) {
+        fijarVelocidadNormal();
+        const labelPista = selPista.options[selPista.selectedIndex]?.textContent || "Voz + Instrumental";
+        estadoAudioEl.textContent = `Audio ON (1.0x) · ${labelPista}`;
+      } else {
+        estadoAudioEl.textContent = `Audio OFF · Ensayo ${selVelocidad.value}x`;
+      }
+    }
+
+    function sincronizarPistas(forzar = false) {
+      if (!audioActivo || audioEl.paused) return;
+      fijarVelocidadNormal();
+
+      const modo = selPista ? selPista.value : "ambas";
+      const { voz, instrumental } = obtenerPistasCancion(actual);
+
+      if (modo === "ambas" && voz && instrumental) {
+        if (instAudioEl.getAttribute("src") !== instrumental) {
+          instAudioEl.src = instrumental;
+        }
+        const desfase = Math.abs(instAudioEl.currentTime - audioEl.currentTime);
+        if (forzar || desfase > 0.05) {
+          instAudioEl.currentTime = audioEl.currentTime;
+        }
+        if (instAudioEl.paused) {
+          instAudioEl.play().catch(() => {});
+        }
+      } else {
+        instAudioEl.pause();
+      }
+    }
+
+    function prepararKaraoke(entrada) {
       letraEl.innerHTML = "";
       palabrasSpan = [];
+      tiemposPalabras = [];
       indicePalabraActual = -1;
 
+      const texto = typeof entrada === "object" ? (entrada.texto || "") : String(entrada || "");
+      const wordsMeta = typeof entrada === "object" && Array.isArray(entrada.words) ? entrada.words : null;
+      const creditos = typeof entrada === "object" && Array.isArray(entrada.credits)
+        ? entrada.credits
+        : CREDITOS_POR_DEFECTO;
+
+      let contadorPalabra = 0;
       texto.split("\n").forEach((linea, idxLinea, arr) => {
         linea.split(/(\s+)/).forEach((parte) => {
           if (!parte) return;
@@ -535,97 +823,128 @@ festejaremos el Carnaval.`
             span.textContent = parte;
             letraEl.appendChild(span);
             palabrasSpan.push(span);
+
+            if (wordsMeta && wordsMeta[contadorPalabra]) {
+              tiemposPalabras.push({
+                start: Number(wordsMeta[contadorPalabra].start) || 0,
+                end: Number(wordsMeta[contadorPalabra].end) || 0
+              });
+            } else {
+              tiemposPalabras.push(null);
+            }
+            contadorPalabra++;
           }
         });
         if (idxLinea < arr.length - 1) {
           letraEl.appendChild(document.createElement("br"));
         }
       });
+
+      const bloqueCreditos = document.createElement("div");
+      bloqueCreditos.className = "creditos-rodantes";
+      const tituloCred = document.createElement("strong");
+      tituloCred.textContent = "Títulos y agradecimientos";
+      bloqueCreditos.appendChild(tituloCred);
+      creditos.forEach((lineaCred) => {
+        const p = document.createElement("p");
+        p.textContent = lineaCred;
+        bloqueCreditos.appendChild(p);
+      });
+      letraEl.appendChild(bloqueCreditos);
     }
 
     function resaltarPalabra(indice) {
       if (indice === indicePalabraActual) return;
       if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
         palabrasSpan[indicePalabraActual].classList.remove("activa");
+        if (indice > indicePalabraActual) {
+          for (let k = Math.max(0, indicePalabraActual); k < indice; k++) {
+            palabrasSpan[k].classList.add("cantada");
+          }
+        }
       }
+      if (indice < indicePalabraActual) {
+        for (let k = Math.max(0, indice); k < palabrasSpan.length; k++) {
+          palabrasSpan[k].classList.remove("cantada");
+          palabrasSpan[k].classList.remove("activa");
+        }
+      }
+
       indicePalabraActual = indice;
       if (indice >= 0 && palabrasSpan[indice]) {
         palabrasSpan[indice].classList.add("activa");
-        if (activoScroll) {
+        if (scrollActivo) {
           palabrasSpan[indice].scrollIntoView({ block: "nearest", behavior: "smooth" });
         }
       }
     }
 
-    function actualizarKaraokePorTiempo() {
-      if (!palabrasSpan.length) return;
-      const duracion = audioEl.duration;
-      if (!duracion || !Number.isFinite(duracion)) return;
+    function obtenerIndicePalabraPorTiempo(tiempoSeg) {
+      if (!palabrasSpan.length) return -1;
+      const tieneTimestamps = tiemposPalabras.some(w => w !== null);
 
-      const proporcion = Math.min(Math.max(audioEl.currentTime / duracion, 0), 0.9999);
-      const indice = Math.floor(proporcion * palabrasSpan.length);
-      resaltarPalabra(indice);
-    }
+      if (tieneTimestamps) {
+        const exacta = tiemposPalabras.findIndex(
+          w => w && tiempoSeg >= w.start && tiempoSeg <= w.end
+        );
+        if (exacta !== -1) return exacta;
 
-    function iniciarKaraoke() {
-      detenerKaraoke();
-      actualizarKaraokePorTiempo();
-      karaokeInterval = setInterval(actualizarKaraokePorTiempo, 100);
-    }
-
-    function detenerKaraoke({ limpiar = false } = {}) {
-      if (karaokeInterval) {
-        clearInterval(karaokeInterval);
-        karaokeInterval = null;
-      }
-      if (limpiar) {
-        if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
-          palabrasSpan[indicePalabraActual].classList.remove("activa");
+        let ultima = -1;
+        for (let i = 0; i < tiemposPalabras.length; i++) {
+          if (tiemposPalabras[i] && tiempoSeg >= tiemposPalabras[i].start) {
+            ultima = i;
+          }
         }
-        indicePalabraActual = -1;
+        return ultima;
       }
+
+      const duracion = audioEl.duration;
+      if (!duracion || !Number.isFinite(duracion)) return -1;
+      const proporcion = Math.min(Math.max(tiempoSeg / duracion, 0), 0.9999);
+      return Math.floor(proporcion * palabrasSpan.length);
     }
 
-    function actualizarEstado(texto) {
-      estadoAudioEl.textContent = texto;
+    function actualizarKaraokeEnAudio() {
+      if (!audioActivo || audioEl.paused) return;
+      fijarVelocidadNormal();
+      const idx = obtenerIndicePalabraPorTiempo(audioEl.currentTime);
+      resaltarPalabra(idx);
     }
 
-    function obtenerVelocidadPxSeg() {
-      const nivel = Number(selVelocidad.value) || 2;
-      return VELOCIDADES_PX_SEG[nivel] || VELOCIDADES_PX_SEG[2];
-    }
-
-    function pasoScroll(timestamp) {
-      if (!activoScroll) return;
+    function pasoFrame(timestamp) {
+      if (!scrollActivo && !audioActivo) return;
       if (ultimoCuadro === null) ultimoCuadro = timestamp;
-
       const dtSeg = Math.min((timestamp - ultimoCuadro) / 1000, 0.25);
       ultimoCuadro = timestamp;
 
-      acumuladoPx += obtenerVelocidadPxSeg() * dtSeg;
-      const enterosPx = Math.trunc(acumuladoPx);
-      if (enterosPx !== 0) {
-        letraEl.scrollTop += enterosPx;
-        acumuladoPx -= enterosPx;
+      if (audioActivo) {
+        sincronizarPistas(false);
+        actualizarKaraokeEnAudio();
       }
 
-      rafId = requestAnimationFrame(pasoScroll);
+      if (scrollActivo) {
+        const mult = audioActivo ? 1.0 : (Number(selVelocidad.value) || 1.0);
+        acumuladoPx += BASE_PX_SEG * mult * dtSeg;
+        const enterosPx = Math.trunc(acumuladoPx);
+        if (enterosPx !== 0) {
+          letraEl.scrollTop += enterosPx;
+          acumuladoPx -= enterosPx;
+        }
+      }
+
+      rafId = requestAnimationFrame(pasoFrame);
     }
 
-    function iniciarScroll() {
-      if (activoScroll) return;
-      activoScroll = true;
+    function iniciarBucle() {
+      if (rafId) cancelAnimationFrame(rafId);
       ultimoCuadro = null;
       acumuladoPx = 0;
-      btnAudioScroll.setAttribute("aria-pressed", "true");
-      btnAudioScroll.classList.remove("sec");
-      btnAudioScroll.classList.add("activo-toggle");
-      btnAudioScroll.textContent = "Audio + Auto-scroll: ON";
-      rafId = requestAnimationFrame(pasoScroll);
+      rafId = requestAnimationFrame(pasoFrame);
     }
 
-    function detenerScroll({ volverArriba = false } = {}) {
-      activoScroll = false;
+    function detenerBucle({ volverArriba = false } = {}) {
+      scrollActivo = false;
+      audioActivo = false;
       ultimoCuadro = null;
       acumuladoPx = 0;
       if (rafId) {
@@ -636,6 +955,7 @@ festejaremos el Carnaval.`
       btnAudioScroll.classList.remove("activo-toggle");
       btnAudioScroll.classList.add("sec");
       btnAudioScroll.textContent = "Audio + Auto-scroll: OFF";
+      actualizarControlesModo();
       if (volverArriba) {
         letraEl.scrollTop = 0;
       }
@@ -643,24 +963,31 @@ festejaremos el Carnaval.`
 
     function cargarPistaCancion(tema, { reiniciarPosicion = true } = {}) {
       audioEl.pause();
-      detenerKaraoke({ limpiar: reiniciarPosicion });
-      detenerScroll({ volverArriba: reiniciarPosicion });
-      const ruta = (AUDIOS[tema] || "").trim();
+      instAudioEl.pause();
+      detenerBucle({ volverArriba: reiniciarPosicion });
+      const { voz, instrumental } = obtenerPistasCancion(tema);
+      const modo = selPista ? selPista.value : "ambas";
+      const ruta = (modo === "instrumental" && instrumental) ? instrumental : (voz || instrumental);
+
       if (ruta) {
         if (audioEl.getAttribute("src") !== ruta) {
           audioEl.src = ruta;
         }
-        actualizarEstado("Audio listo");
       } else {
         audioEl.removeAttribute("src");
         audioEl.load();
-        actualizarEstado("Sin audio cargado (solo scroll)");
       }
     }
 
     function renderLista(filtro = "") {
       listaEl.innerHTML = "";
-      CANCIONES.filter(c => c.toLowerCase().includes(filtro.toLowerCase())).forEach(tema => {
+      const q = filtro.trim().toLowerCase();
+      CANCIONES.filter(c => {
+        if (!q) return true;
+        const info = LETRAS[c];
+        const letraStr = typeof info === "object" ? (info.texto || "") : String(info || "");
+        return c.toLowerCase().includes(q) || letraStr.toLowerCase().includes(q);
+      }).forEach(tema => {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "item-cancion" + (tema === actual ? " activa" : "");
@@ -674,75 +1001,170 @@ festejaremos el Carnaval.`
       actual = tema;
       tituloEl.textContent = tema;
       const entrada = LETRAS[tema];
-      let textoLetra = "";
-      if (entrada && typeof entrada === "object") {
-        autorEl.textContent = entrada.autor || "Repertorio Unión Boquense";
-        textoLetra = entrada.texto || "";
-      } else {
-        autorEl.textContent = "Repertorio Unión Boquense";
-        textoLetra = entrada || `${tema}\n\nLetra cargada para ensayo de Unión Boquense.`;
-      }
-      prepararKaraoke(textoLetra);
+      autorEl.textContent = (entrada && typeof entrada === "object" && entrada.autor)
+        ? entrada.autor
+        : "Repertorio Unión Boquense";
+      prepararKaraoke(entrada);
       cargarPistaCancion(tema, { reiniciarPosicion: true });
       renderLista(buscadorEl.value);
     }
 
     btnAudioScroll.onclick = async () => {
-      if (!audioEl.paused || activoScroll) {
+      if (audioActivo || scrollActivo) {
         audioEl.pause();
-        detenerKaraoke();
-        detenerScroll();
-        actualizarEstado("Pausado");
+        instAudioEl.pause();
+        detenerBucle();
+        estadoAudioEl.textContent = `Pausado · Ensayo ${selVelocidad.value}x`;
         return;
       }
 
-      const ruta = (AUDIOS[actual] || "").trim();
-      if (!ruta) {
-        iniciarScroll();
-        actualizarEstado(`Scroll activo · Vel. ${selVelocidad.value} (sin audio)`);
+      const { voz, instrumental } = obtenerPistasCancion(actual);
+      const modo = selPista ? selPista.value : "ambas";
+      const rutaPrincipal = (modo === "instrumental" && instrumental) ? instrumental : (voz || instrumental);
+
+      if (!rutaPrincipal) {
+        scrollActivo = true;
+        audioActivo = false;
+        btnAudioScroll.setAttribute("aria-pressed", "true");
+        btnAudioScroll.classList.remove("sec");
+        btnAudioScroll.classList.add("activo-toggle");
+        btnAudioScroll.textContent = "Audio + Auto-scroll: ON";
+        actualizarControlesModo();
+        iniciarBucle();
         return;
       }
 
-      if (audioEl.getAttribute("src") !== ruta) {
-        audioEl.src = ruta;
+      if (audioEl.getAttribute("src") !== rutaPrincipal) {
+        audioEl.src = rutaPrincipal;
       }
 
       try {
-        actualizarEstado("Iniciando audio...");
+        fijarVelocidadNormal();
         await audioEl.play();
-        iniciarScroll();
-        iniciarKaraoke();
-        actualizarEstado(`Reproduciendo · Vel. ${selVelocidad.value}`);
+        audioActivo = true;
+        scrollActivo = true;
+        sincronizarPistas(true);
+        btnAudioScroll.setAttribute("aria-pressed", "true");
+        btnAudioScroll.classList.remove("sec");
+        btnAudioScroll.classList.add("activo-toggle");
+        btnAudioScroll.textContent = "Audio + Auto-scroll: ON";
+        actualizarControlesModo();
+        iniciarBucle();
       } catch (err) {
-        iniciarScroll();
-        actualizarEstado(`Sin audio · Scroll ON · Vel. ${selVelocidad.value}`);
+        audioActivo = false;
+        scrollActivo = true;
+        btnAudioScroll.setAttribute("aria-pressed", "true");
+        btnAudioScroll.classList.remove("sec");
+        btnAudioScroll.classList.add("activo-toggle");
+        btnAudioScroll.textContent = "Audio + Auto-scroll: ON";
+        actualizarControlesModo();
+        iniciarBucle();
       }
     };
 
+    if (selPista) {
+      selPista.onchange = async () => {
+        const { voz, instrumental } = obtenerPistasCancion(actual);
+        const modo = selPista.value;
+        const rutaDestino = (modo === "instrumental" && instrumental) ? instrumental : (voz || instrumental);
+        const tiempoPrevio = audioEl.currentTime || 0;
+        const estabaSonando = audioActivo && !audioEl.paused;
+
+        if (rutaDestino && audioEl.getAttribute("src") !== rutaDestino) {
+          audioEl.src = rutaDestino;
+          fijarVelocidadNormal();
+          audioEl.onloadedmetadata = async () => {
+            audioEl.currentTime = Math.min(tiempoPrevio, audioEl.duration || tiempoPrevio);
+            audioEl.onloadedmetadata = null;
+            if (estabaSonando) {
+              try { await audioEl.play(); } catch (e) {}
+              sincronizarPistas(true);
+            }
+          };
+        } else if (estabaSonando) {
+          sincronizarPistas(true);
+        }
+        actualizarControlesModo();
+      };
+    }
+
     selVelocidad.onchange = () => {
-      if (activoScroll) {
-        const hayAudio = !audioEl.paused && Boolean((AUDIOS[actual] || "").trim());
-        actualizarEstado(`${hayAudio ? "Reproduciendo" : "Scroll activo"} · Vel. ${selVelocidad.value}`);
+      if (!audioActivo) {
+        actualizarControlesModo();
       }
     };
 
     audioEl.onended = () => {
-      detenerKaraoke({ limpiar: true });
-      detenerScroll();
-      actualizarEstado("Finalizó la pista");
-    };
-
-    audioEl.onpause = () => {
-      detenerKaraoke();
-      if (activoScroll) {
-        detenerScroll();
-        actualizarEstado("Pausado");
-      }
+      instAudioEl.pause();
+      detenerBucle();
+      estadoAudioEl.textContent = "Finalizó la pista · Podés seguir con créditos";
     };
 
     buscadorEl.oninput = () => renderLista(buscadorEl.value);
-    document.getElementById("btn-letra").onclick = () => letraEl.classList.toggle("grande");
-    document.getElementById("btn-ensayo").onclick = () => letraEl.classList.toggle("ensayo");
+
+    document.getElementById("btn-letra").onclick = () => {
+      letraEl.classList.toggle("grande");
+    };
+
+    btnEnsayo.onclick = () => {
+      const activo = letraEl.classList.toggle("ensayo");
+      btnEnsayo.textContent = activo ? "Modo ensayo: ON" : "Modo ensayo: OFF";
+      btnEnsayo.classList.toggle("activo-toggle", activo);
+      btnEnsayo.classList.toggle("sec", !activo);
+      if (activo && !scrollActivo) {
+        scrollActivo = true;
+        iniciarBucle();
+      } else if (!activo && !audioActivo) {
+        scrollActivo = false;
+      }
+    };
+
+    document.getElementById("btn-copiar").onclick = async () => {
+      const entrada = LETRAS[actual];
+      const texto = typeof entrada === "object" ? (entrada.texto || "") : String(entrada || "");
+      const contenido = `${actual}\n${autorEl.textContent}\n\n${texto}`;
+      try {
+        await navigator.clipboard.writeText(contenido);
+        const btnCopiar = document.getElementById("btn-copiar");
+        btnCopiar.textContent = "¡Copiado!";
+        setTimeout(() => { btnCopiar.textContent = "Copiar letra"; }, 1400);
+      } catch (e) {
+        alert("No se pudo copiar automáticamente.");
+      }
+    };
+
+    document.getElementById("btn-pdf").onclick = () => {
+      const entrada = LETRAS[actual];
+      const texto = typeof entrada === "object" ? (entrada.texto || "") : String(entrada || "");
+      const creditos = typeof entrada === "object" && Array.isArray(entrada.credits)
+        ? entrada.credits
+        : CREDITOS_POR_DEFECTO;
+
+      if (window.jspdf && window.jspdf.jsPDF) {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({ unit: "pt", format: "a4" });
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text(actual, 40, 50);
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(11);
+        doc.text(autorEl.textContent, 40, 70);
+
+        const lineas = doc.splitTextToSize(texto, 515);
+        doc.text(lineas, 40, 100);
+
+        const yCreditos = Math.min(100 + lineas.length * 14 + 24, 720);
+        doc.setFont("helvetica", "italic");
+        doc.setFontSize(10);
+        doc.text(creditos.join(" · "), 40, yCreditos, { maxWidth: 515 });
+
+        const nombreArchivo = `${actual.replace(/[^a-zA-Z0-9_-]+/g, "_")}.pdf`;
+        doc.save(nombreArchivo);
+      } else {
+        window.print();
+      }
+    };
 
     let deferredPrompt = null;
     const btnInstalar = document.getElementById("btn-instalar");
@@ -758,8 +1180,7 @@ festejaremos el Carnaval.`
         deferredPrompt = null;
         return;
       }
-      const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-      guiaIos.style.display = esIos ? "block" : "block";
+      guiaIos.style.display = "block";
     };
 
     const firebaseConfig = {
