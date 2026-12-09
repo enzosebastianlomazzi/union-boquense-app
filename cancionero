@@ -1,0 +1,26 @@
+# Unión Boquense — Coral, Ensayo y Chat
+
+Aplicación web para ensayos, lectura de letras con auto-scroll y chat de la **Agrupación Humorística Coral y Musical Unión Boquense** (La Boca, Buenos Aires).
+
+## Estructura del proyecto
+
+* `index.html`: interfaz principal, cancionero, reproductor con auto-scroll (5 velocidades) y chat en tiempo real.
+* `audio/`: carpeta donde se alojan los archivos `.mp3` referenciados en `AUDIOS` dentro de `index.html`.
+
+## Temas actualmente incluidos en el cancionero
+
+* `2. Retirada` (`audio/02-retirada.mp3`)
+* `3. Uno` (`audio/03-uno.mp3`)
+* `5. Mi Serenata Sincera` (`audio/05-mi-serenata-sincera.mp3`)
+* `6. Mística del Barrio de La Boca` (`audio/06-mistica-del-barrio-de-la-boca.mp3`)
+* `8. Los Tenores - Funí Culí, Funí Culá` (`audio/08-los-tenores-funi-culi-funi-cula.mp3`)
+* `10. Los Nenes 1` (`audio/10-los-nenes-1.mp3`)
+* `15. Crítica` (`audio/15-critica.mp3`)
+* `17. Canción de Calle` (`audio/17-cancion-de-calle.mp3`)
+* `18. A que Sí` (`audio/18-a-que-si.mp3`)
+* `19. Bar Roma` (`audio/19-bar-roma.mp3`)
+
+## Chat y base de datos
+
+* Proyecto en Firebase: `union-boquense-chat`
+* Ruta en Realtime Database: `mensajes_union_boquense_v2`
