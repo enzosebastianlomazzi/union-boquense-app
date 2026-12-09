@@ -1,26 +1,22 @@
-# Unión Boquense — Coral, Ensayo y Chat
-
-Aplicación web para ensayos, lectura de letras con auto-scroll y chat de la **Agrupación Humorística Coral y Musical Unión Boquense** (La Boca, Buenos Aires).
-
-## Estructura del proyecto
-
-* `index.html`: interfaz principal, cancionero, reproductor con auto-scroll (5 velocidades) y chat en tiempo real.
-* `audio/`: carpeta donde se alojan los archivos `.mp3` referenciados en `AUDIOS` dentro de `index.html`.
-
-## Temas actualmente incluidos en el cancionero
-
-* `2. Retirada` (`audio/02-retirada.mp3`)
-* `3. Uno` (`audio/03-uno.mp3`)
-* `5. Mi Serenata Sincera` (`audio/05-mi-serenata-sincera.mp3`)
-* `6. Mística del Barrio de La Boca` (`audio/06-mistica-del-barrio-de-la-boca.mp3`)
-* `8. Los Tenores - Funí Culí, Funí Culá` (`audio/08-los-tenores-funi-culi-funi-cula.mp3`)
-* `10. Los Nenes 1` (`audio/10-los-nenes-1.mp3`)
-* `15. Crítica` (`audio/15-critica.mp3`)
-* `17. Canción de Calle` (`audio/17-cancion-de-calle.mp3`)
-* `18. A que Sí` (`audio/18-a-que-si.mp3`)
-* `19. Bar Roma` (`audio/19-bar-roma.mp3`)
-
-## Chat y base de datos
-
-* Proyecto en Firebase: `union-boquense-chat`
-* Ruta en Realtime Database: `mensajes_union_boquense_v2`
+const AUDIOS = {
+  "02. Retirada": "audio/audio02-retirada.mp3",
+  "05. Los Nenes 1": "audio/05 - LOS NENES 1.mp3",
+  "06. Uno Presentación": "audio/06 - UNO PRESENTACIÓN.mp3",
+  "07. Uno": "audio/07 - UNO.mp3",
+  "08. Uno Cierre": "audio/08 - UNO CIERRE.mp3",
+  "09. Funí Culí Funí Culá Presentación": "audio/09 - FUNI CULI FUNI CULA PRESENTACION.mp3",
+  "10. Funí Culí Funí Culá": "audio/10 - FUNI CULI FUNI CULA.mp3",
+  "11. Mística Presentación": "audio/11 - MISTICA PRESENTACION.mp3",
+  "12. Mística del Barrio de La Boca": "audio/12 - MISTICA DEL BARRIO DE LA BOCA.mp3",
+  "13. Mi Serenata Sincera Presentación": "audio/13 - MI SERENATA SINCERA PRESENTACION.mp3",
+  "14. Mi Serenata Sincera": "audio/14 - MI SERENATA SINCERA.mp3",
+  "15. Mi Serenata Sincera Cierre": "audio/15 - MI SERENATA SINCERA CIERRE.mp3",
+  "16. Arriba los Corazones Presentación": "audio/16 - ARRIBA LOS CORAZONES PRESENTACION.mp3",
+  "17. Arriba los Corazones": "audio/17 - ARRIBA LOS CORAZONES.mp3",
+  "18. Bar Roma Presentación": "audio/18 - BAR ROMA PRESENTACION.mp3",
+  "19. Bar Roma": "audio/19 - BAR ROMA.mp3",
+  "20. Crítica Presentación": "audio/20 - CRITICA PRESENTACION.mp3",
+  "21. Crítica": "audio/21 CRITICA.mp3",
+  "23. Higiene de Arrabal": "audio/23 - HIGIENE DE ARRABAL.mp3",
+  "24. Retirada Presentación": "audio/24 - RETIRADA PRESENTACION.mp3"
+};
