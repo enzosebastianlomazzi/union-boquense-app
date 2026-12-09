@@ -132,6 +132,16 @@
       color: #f8fafc;
       border-color: #1e293b;
     }
+    .palabra {
+      transition: color 0.12s ease, background-color 0.12s ease;
+      border-radius: 4px;
+      padding: 0 2px;
+    }
+    .palabra.activa {
+      background: var(--amarillo);
+      color: #111;
+      font-weight: 700;
+    }
     .chat-mensajes {
       height: 240px;
       overflow-y: auto;
@@ -482,7 +492,6 @@ festejaremos el Carnaval.`
       }
     };
 
-    // Píxeles por segundo según velocidad (1 a 5), con nivel 2 como base tranquila de ensayo
     const VELOCIDADES_PX_SEG = {
       1: 11,
       2: 18,
@@ -506,6 +515,76 @@ festejaremos el Carnaval.`
     let rafId = null;
     let ultimoCuadro = null;
     let acumuladoPx = 0;
+    let palabrasSpan = [];
+    let karaokeInterval = null;
+    let indicePalabraActual = -1;
+
+    function prepararKaraoke(texto) {
+      letraEl.innerHTML = "";
+      palabrasSpan = [];
+      indicePalabraActual = -1;
+
+      texto.split("\n").forEach((linea, idxLinea, arr) => {
+        linea.split(/(\s+)/).forEach((parte) => {
+          if (!parte) return;
+          if (/^\s+$/.test(parte)) {
+            letraEl.appendChild(document.createTextNode(parte));
+          } else {
+            const span = document.createElement("span");
+            span.className = "palabra";
+            span.textContent = parte;
+            letraEl.appendChild(span);
+            palabrasSpan.push(span);
+          }
+        });
+        if (idxLinea < arr.length - 1) {
+          letraEl.appendChild(document.createElement("br"));
+        }
+      });
+    }
+
+    function resaltarPalabra(indice) {
+      if (indice === indicePalabraActual) return;
+      if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
+        palabrasSpan[indicePalabraActual].classList.remove("activa");
+      }
+      indicePalabraActual = indice;
+      if (indice >= 0 && palabrasSpan[indice]) {
+        palabrasSpan[indice].classList.add("activa");
+        if (activoScroll) {
+          palabrasSpan[indice].scrollIntoView({ block: "nearest", behavior: "smooth" });
+        }
+      }
+    }
+
+    function actualizarKaraokePorTiempo() {
+      if (!palabrasSpan.length) return;
+      const duracion = audioEl.duration;
+      if (!duracion || !Number.isFinite(duracion)) return;
+
+      const proporcion = Math.min(Math.max(audioEl.currentTime / duracion, 0), 0.9999);
+      const indice = Math.floor(proporcion * palabrasSpan.length);
+      resaltarPalabra(indice);
+    }
+
+    function iniciarKaraoke() {
+      detenerKaraoke();
+      actualizarKaraokePorTiempo();
+      karaokeInterval = setInterval(actualizarKaraokePorTiempo, 100);
+    }
+
+    function detenerKaraoke({ limpiar = false } = {}) {
+      if (karaokeInterval) {
+        clearInterval(karaokeInterval);
+        karaokeInterval = null;
+      }
+      if (limpiar) {
+        if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
+          palabrasSpan[indicePalabraActual].classList.remove("activa");
+        }
+        indicePalabraActual = -1;
+      }
+    }
 
     function actualizarEstado(texto) {
       estadoAudioEl.textContent = texto;
@@ -564,6 +643,7 @@ festejaremos el Carnaval.`
 
     function cargarPistaCancion(tema, { reiniciarPosicion = true } = {}) {
       audioEl.pause();
+      detenerKaraoke({ limpiar: reiniciarPosicion });
       detenerScroll({ volverArriba: reiniciarPosicion });
       const ruta = (AUDIOS[tema] || "").trim();
       if (ruta) {
@@ -594,13 +674,15 @@ festejaremos el Carnaval.`
       actual = tema;
       tituloEl.textContent = tema;
       const entrada = LETRAS[tema];
+      let textoLetra = "";
       if (entrada && typeof entrada === "object") {
         autorEl.textContent = entrada.autor || "Repertorio Unión Boquense";
-        letraEl.textContent = entrada.texto || "";
+        textoLetra = entrada.texto || "";
       } else {
         autorEl.textContent = "Repertorio Unión Boquense";
-        letraEl.textContent = entrada || `${tema}\n\nLetra cargada para ensayo de Unión Boquense.`;
+        textoLetra = entrada || `${tema}\n\nLetra cargada para ensayo de Unión Boquense.`;
       }
+      prepararKaraoke(textoLetra);
       cargarPistaCancion(tema, { reiniciarPosicion: true });
       renderLista(buscadorEl.value);
     }
@@ -608,6 +690,7 @@ festejaremos el Carnaval.`
     btnAudioScroll.onclick = async () => {
       if (!audioEl.paused || activoScroll) {
         audioEl.pause();
+        detenerKaraoke();
         detenerScroll();
         actualizarEstado("Pausado");
         return;
@@ -628,6 +711,7 @@ festejaremos el Carnaval.`
         actualizarEstado("Iniciando audio...");
         await audioEl.play();
         iniciarScroll();
+        iniciarKaraoke();
         actualizarEstado(`Reproduciendo · Vel. ${selVelocidad.value}`);
       } catch (err) {
         iniciarScroll();
@@ -643,11 +727,13 @@ festejaremos el Carnaval.`
     };
 
     audioEl.onended = () => {
+      detenerKaraoke({ limpiar: true });
       detenerScroll();
       actualizarEstado("Finalizó la pista");
     };
 
     audioEl.onpause = () => {
+      detenerKaraoke();
       if (activoScroll) {
         detenerScroll();
         actualizarEstado("Pausado");
@@ -676,7 +762,6 @@ festejaremos el Carnaval.`
       guiaIos.style.display = esIos ? "block" : "block";
     };
 
-    // Reemplazá estos valores por los de tu proyecto en Firebase Console
     const firebaseConfig = {
       apiKey: "TU_API_KEY",
       authDomain: "union-boquense-chat.firebaseapp.com",
