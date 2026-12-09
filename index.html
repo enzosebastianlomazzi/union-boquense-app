@@ -270,7 +270,7 @@
 
   <main class="wrap grid">
     <section class="card">
-      <strong>Cancionero con audio</strong>
+      <strong>Cancionero con audio (10 temas)</strong>
       <input id="buscador" type="text" placeholder="Buscar canción o palabra..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
       <div id="lista-canciones" class="lista-canciones"></div>
     </section>
@@ -306,30 +306,31 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
-    const AUDIOS = {
-      "02. Retirada": "audio/audio02-retirada.mp3",
-      "05. Los Nenes 1": "audio/05 - LOS NENES 1.mp3",
-      "06. Uno Presentación": "audio/06 - UNO PRESENTACIÓN.mp3",
-      "07. Uno": "audio/07 - UNO.mp3",
-      "08. Uno Cierre": "audio/08 - UNO CIERRE.mp3",
-      "09. Funí Culí Funí Culá Presentación": "audio/09 - FUNI CULI FUNI CULA PRESENTACION.mp3",
-      "10. Funí Culí Funí Culá": "audio/10 - FUNI CULI FUNI CULA.mp3",
-      "11. Mística Presentación": "audio/11 - MISTICA PRESENTACION.mp3",
-      "12. Mística del Barrio de La Boca": "audio/12 - MISTICA DEL BARRIO DE LA BOCA.mp3",
-      "13. Mi Serenata Sincera Presentación": "audio/13 - MI SERENATA SINCERA PRESENTACION.mp3",
-      "14. Mi Serenata Sincera": "audio/14 - MI SERENATA SINCERA.mp3",
-      "15. Mi Serenata Sincera Cierre": "audio/15 - MI SERENATA SINCERA CIERRE.mp3",
-      "16. Arriba los Corazones Presentación": "audio/16 - ARRIBA LOS CORAZONES PRESENTACION.mp3",
-      "17. Arriba los Corazones": "audio/17 - ARRIBA LOS CORAZONES.mp3",
-      "18. Bar Roma Presentación": "audio/18 - BAR ROMA PRESENTACION.mp3",
-      "19. Bar Roma": "audio/19 - BAR ROMA.mp3",
-      "20. Crítica Presentación": "audio/20 - CRITICA PRESENTACION.mp3",
-      "21. Crítica": "audio/21 CRITICA.mp3",
-      "23. Higiene de Arrabal": "audio/23 - HIGIENE DE ARRABAL.mp3",
-      "24. Retirada Presentación": "audio/24 - RETIRADA PRESENTACION.mp3"
-    };
+    const CANCIONES = [
+      "2. Retirada",
+      "3. Uno",
+      "5. Mi Serenata Sincera",
+      "6. Mística del Barrio de La Boca",
+      "8. Los Tenores - Funí Culí, Funí Culá",
+      "10. Los Nenes 1",
+      "15. Crítica",
+      "17. Canción de Calle",
+      "18. A que Sí",
+      "19. Bar Roma"
+    ];
 
-    const CANCIONES = Object.keys(AUDIOS);
+    const AUDIOS = {
+      "2. Retirada": "audio02-retirada.mp3.mpeg",
+      "3. Uno": "07 - UNO.mp3.mpeg",
+      "5. Mi Serenata Sincera": "14 - MI SERENATA SINCERA.mp3.mpeg",
+      "6. Mística del Barrio de La Boca": "12 - MISTICA DEL BARRIO DE LA BOCA.mp3.mpeg",
+      "8. Los Tenores - Funí Culí, Funí Culá": "10 - FUNI CULI FUNI CULA.mp3.mpeg",
+      "10. Los Nenes 1": "05 - LOS NENES 1.mp3.mpeg",
+      "15. Crítica": "21 CRITICA.mp3.mpeg",
+      "17. Canción de Calle": "01 - CANCIÓN DE LA CALLE.mp3.mpeg",
+      "18. A que Sí": "audio02-retirada.mp3.mpeg",
+      "19. Bar Roma": "19 - BAR ROMA.mp3.mpeg"
+    };
 
     const CREDITOS_POR_DEFECTO = [
       "Agrupación Humorística Coral y Musical Unión Boquense — La Boca",
@@ -337,55 +338,67 @@
       "Agradecimientos especiales a los integrantes, músicos y vecinos del barrio"
     ];
 
-    // Cada entrada admite: { autor, credits, words: [{ text, start, end }], texto }
+    // Completá cada "texto" con la letra del ensayo y, si querés sincronía exacta, agregá words: [{ text, start, end }]
     const LETRAS = {
-      "02. Retirada": {
+      "2. Retirada": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 02. Retirada para el ensayo."
+        texto: "Letra de ensayo para 2. Retirada — completá aquí las estrofas de tu repertorio."
       },
-      "07. Uno": {
+      "3. Uno": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 07. Uno para el ensayo."
+        texto: "Letra de ensayo para 3. Uno — completá aquí las estrofas de tu repertorio."
       },
-      "10. Funí Culí Funí Culá": {
+      "5. Mi Serenata Sincera": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 10. Funí Culí Funí Culá para el ensayo."
+        texto: "Letra de ensayo para 5. Mi Serenata Sincera — completá aquí las estrofas de tu repertorio."
       },
-      "12. Mística del Barrio de La Boca": {
+      "6. Mística del Barrio de La Boca": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 12. Mística del Barrio de La Boca para el ensayo."
+        texto: "Letra de ensayo para 6. Mística del Barrio de La Boca — completá aquí las estrofas de tu repertorio."
       },
-      "14. Mi Serenata Sincera": {
+      "8. Los Tenores - Funí Culí, Funí Culá": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 14. Mi Serenata Sincera para el ensayo."
+        texto: "Letra de ensayo para 8. Los Tenores - Funí Culí, Funí Culá — completá aquí las estrofas de tu repertorio."
+      },
+      "10. Los Nenes 1": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [],
+        texto: "Letra de ensayo para 10. Los Nenes 1 — completá aquí las estrofas de tu repertorio."
+      },
+      "15. Crítica": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [],
+        texto: "Letra de ensayo para 15. Crítica — completá aquí las estrofas de tu repertorio."
+      },
+      "17. Canción de Calle": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [],
+        texto: "Letra de ensayo para 17. Canción de Calle — completá aquí las estrofas de tu repertorio."
+      },
+      "18. A que Sí": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [],
+        texto: "Letra de ensayo para 18. A que Sí — completá aquí las estrofas de tu repertorio."
       },
       "19. Bar Roma": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Pegá aquí la letra de 19. Bar Roma para el ensayo."
-      },
-      "21. Crítica": {
-        autor: "Repertorio Unión Boquense",
-        credits: CREDITOS_POR_DEFECTO,
-        words: [],
-        texto: "Pegá aquí la letra de 21. Crítica para el ensayo."
-      },
-      "23. Higiene de Arrabal": {
-        autor: "Repertorio Unión Boquense",
-        credits: CREDITOS_POR_DEFECTO,
-        words: [],
-        texto: "Pegá aquí la letra de 23. Higiene de Arrabal para el ensayo."
+        texto: "Letra de ensayo para 19. Bar Roma — completá aquí las estrofas de tu repertorio."
       }
     };
 
@@ -530,20 +543,6 @@
       letraEl.appendChild(bloqueCreditos);
     }
 
-    function centrarPalabraEnCaja(span) {
-      if (!span || !letraEl) return;
-      const destino =
-        span.offsetTop -
-        letraEl.clientHeight / 2 +
-        span.offsetHeight / 2;
-      const maxScroll = Math.max(0, letraEl.scrollHeight - letraEl.clientHeight);
-      const clamped = Math.max(0, Math.min(maxScroll, destino));
-
-      if (Math.abs(letraEl.scrollTop - clamped) > 16) {
-        letraEl.scrollTop += (clamped - letraEl.scrollTop) * 0.18;
-      }
-    }
-
     function resaltarPalabra(indice) {
       if (indice === indicePalabraActual) return;
       if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
@@ -563,9 +562,18 @@
 
       indicePalabraActual = indice;
       if (indice >= 0 && palabrasSpan[indice]) {
-        palabrasSpan[indice].classList.add("activa");
+        const spanActual = palabrasSpan[indice];
+        spanActual.classList.add("activa");
+
         if (scrollActivo) {
-          centrarPalabraEnCaja(palabrasSpan[indice]);
+          const rectCaja = letraEl.getBoundingClientRect();
+          const rectPalabra = spanActual.getBoundingClientRect();
+          const margenInferior = rectCaja.bottom - 55;
+          const margenSuperior = rectCaja.top + 45;
+
+          if (rectPalabra.bottom > margenInferior || rectPalabra.top < margenSuperior) {
+            spanActual.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
         }
       }
     }
@@ -589,9 +597,9 @@
         return ultima;
       }
 
-      // Sin marcas start/end: avanza a ritmo tranquilo (~2.2 palabras/seg) para no adelantarse
-      const estimado = Math.floor(Math.max(0, tiempoSeg) * 2.2);
-      return Math.min(estimado, palabrasSpan.length - 1);
+      if (tiempoSeg < 0.5) return -1;
+      const estimado = Math.floor((tiempoSeg - 0.5) * 1.25);
+      return Math.max(0, Math.min(estimado, palabrasSpan.length - 1));
     }
 
     function actualizarKaraokeEnAudio() {
@@ -610,9 +618,6 @@
       if (audioActivo) {
         sincronizarPistas(false);
         actualizarKaraokeEnAudio();
-        if (indicePalabraActual >= 0 && palabrasSpan[indicePalabraActual]) {
-          centrarPalabraEnCaja(palabrasSpan[indicePalabraActual]);
-        }
       } else if (scrollActivo) {
         const mult = Number(selVelocidad.value) || 1.0;
         acumuladoPx += BASE_PX_SEG * mult * dtSeg;
