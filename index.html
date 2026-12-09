@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unión Boquense — Coral, Ensayo y Chat</title>
+  <meta name="theme-color" content="#143d7a" />
+  <style>
+    :root {
+      --azul: #143d7a;
+      --azul-oscuro: #0c254a;
+      --amarillo: #f4b400;
+      --fondo: #f4f6fb;
+      --card: #ffffff;
+      --texto: #172030;
+      --borde: #dce3f0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--fondo);
+      color: var(--texto);
+      line-height: 1.5;
+    }
+    header {
+      background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
+      color: #fff;
+      padding: 18px 16px;
+      border-bottom: 4px solid var(--amarillo);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px; }
+    h1 { margin: 0 0 4px; font-size: 1.45rem; }
+    .sub { margin: 0; opacity: 0.9; font-size: 0.95rem; }
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    button, input, select, textarea {
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 8px 12px;
+      background: var(--amarillo);
+      color: #111;
+      font-weight: 600;
+    }
+    button.sec {
+      background: #fff;
+      color: var(--azul-oscuro);
+      border-color: var(--borde);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 780px) {
+      .grid { grid-template-columns: 300px 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--borde);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .lista-canciones {
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 10px;
+    }
+    .item-cancion {
+      text-align: left;
+      width: 100%;
+      background: #f8faff;
+      color: var(--texto);
+      border: 1px solid var(--borde);
+      font-weight: 500;
+    }
+    .item-cancion.activa {
+      background: var(--azul);
+      color: #fff;
+      border-color: var(--azul);
+    }
+    .letra-box {
+      white-space: pre-line;
+      background: #fbfcff;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 220px;
+      max-height: 440px;
+      overflow-y: auto;
+      font-size: 1.05rem;
+    }
+    .letra-box.grande { font-size: 1.32rem; }
+    .letra-box.ensayo {
+      background: #0b1320;
+      color: #f8fafc;
+      border-color: #1e293b;
+    }
+    .chat-mensajes {
+      height: 240px;
+      overflow-y: auto;
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 10px;
+      background: #fafbfe;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .msg {
+      background: #fff;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .msg-autor { font-weight: 700; color: var(--azul); font-size: 0.9rem; }
+    .chat-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chat-form input[type="text"] {
+      flex: 1;
+      min-width: 140px;
+      padding: 8px 10px;
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+    }
+    .aviso {
+      font-size: 0.85rem;
+      color: #475569;
+      margin-top: 8px;
+    }
+    #guia-ios {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: #fff8db;
+      border: 1px solid #f4b400;
+      color: #1f2937;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Unión Boquense</h1>
+      <p class="sub">Agrupación Humorística Coral y Musical — La Boca</p>
+      <div class="toolbar">
+        <button id="btn-instalar" type="button">Instalar app</button>
+        <button id="btn-letra" class="sec" type="button">Letra grande</button>
+        <button id="btn-ensayo" class="sec" type="button">Modo ensayo</button>
+        <button id="btn-auto" class="sec" type="button">Auto-scroll: OFF</button>
+      </div>
+      <div id="guia-ios">
+        En iPhone/iPad (Safari): tocá <strong>Compartir</strong> y luego <strong>Agregar a inicio</strong>.
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="card">
+      <strong>Cancionero (20 temas)</strong>
+      <input id="buscador" type="text" placeholder="Buscar canción..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
+      <div id="lista-canciones" class="lista-canciones"></div>
+    </section>
+
+    <section class="card">
+      <h2 id="titulo-cancion" style="margin:0 0 8px;"></h2>
+      <div id="letra-cancion" class="letra-box"></div>
+    </section>
+
+    <section class="card" style="grid-column: 1 / -1;">
+      <h2 style="margin:0 0 8px;">Chat de la agrupación</h2>
+      <div id="chat-mensajes" class="chat-mensajes"></div>
+      <form id="chat-form" class="chat-form">
+        <input id="chat-nombre" type="text" placeholder="Tu nombre" maxlength="30" required />
+        <input id="chat-texto" type="text" placeholder="Escribí un mensaje para el ensayo..." maxlength="240" required />
+        <button type="submit">Enviar</button>
+      </form>
+      <p class="aviso">Ruta en Realtime Database: <code>mensajes_union_boquense_v2</code></p>
+    </section>
+  </main>
+
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const CANCIONES = [
+      "1. Y esto qué es ¿verdurita?", "2. Retirada", "3. Uno",
+      "4. Popurrí El Trapito y la Verdurita", "5. Mi Serenata Sincera",
+      "6. Mística del Barrio de La Boca", "7. Mi Barrio",
+      "8. Los Tenores - Funí Culí, Funí Culá", "9. Marcha del Trapito",
+      "10. Los Nenes 1", "11. El Trapito", "12. La Verdurita",
+      "13. Descriptiva", "14. Cumpleaños de La Boca", "15. Crítica",
+      "16. Canción de la Amistad", "17. Canción de Calle", "18. A que Sí",
+      "19. Bar Roma", "20. Popurrí de Infantiles"
+    ];
+
+    const LETRAS = {
+      "1. Y esto qué es ¿verdurita?": "Letra y música: José Di Clemente\n\nEsto que os preguntareís\nes verdurita o es “carrota” pa´ comer…\nLos ojos van con gran afán\ndetrás la roja zanahoria del querer…\nDel carnaval, recuerdo fiel\n¿quién la “carrota” comerá el cincuenta y seis?\nY entre las chicas, de las más bonita\nes la verdurita que le causará placer.\n\nY esto qué es ¿verdurita?\nes para las chicas bonitas,\nla “carrota” es para refrescarlas\ny nuestra pasión para adorarlas.\nSigue el carnaval locamente\nhaznos divertir buenamente,\nasnos que no quieren verduritas\nquieren con… quistas hacer.\n\nDe Nardo fui hoy a comprar\ny el verdulero no hizo más que ponderar\nla verdurita que mostró\ny no era más que una “carrota” colosal.\nMujeres vi, palidecer\nmirar con ansia la verdura angelical…\nY hasta las viejas vi mirar con pena\npues la edad condena hoy tan solo a recordar.\n\nLuego, cuando nos retiramos,\nA usted recordaremos,\nPor toda su bondad,\nMayor felicidad…"
+    };
+
+    const listaEl = document.getElementById("lista-canciones");
+    const buscadorEl = document.getElementById("buscador");
+    const tituloEl = document.getElementById("titulo-cancion");
+    const letraEl = document.getElementById("letra-cancion");
+    let actual = CANCIONES[0];
+    let timerScroll = null;
+
+    function renderLista(filtro = "") {
+      listaEl.innerHTML = "";
+      CANCIONES.filter(c => c.toLowerCase().includes(filtro.toLowerCase())).forEach(tema => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "item-cancion" + (tema === actual ? " activa" : "");
+        btn.textContent = tema;
+        btn.onclick = () => seleccionarCancion(tema);
+        listaEl.appendChild(btn);
+      });
+    }
+
+    function seleccionarCancion(tema) {
+      actual = tema;
+      tituloEl.textContent = tema;
+      letraEl.textContent = LETRAS[tema] || `${tema}\n\nLetra cargada para ensayo de Unión Boquense. Podés sumar o ampliar estrofas en este bloque.`;
+      letraEl.scrollTop = 0;
+      renderLista(buscadorEl.value);
+    }
+
+    buscadorEl.oninput = () => renderLista(buscadorEl.value);
+    document.getElementById("btn-letra").onclick = () => letraEl.classList.toggle("grande");
+    document.getElementById("btn-ensayo").onclick = () => letraEl.classList.toggle("ensayo");
+
+    const btnAuto = document.getElementById("btn-auto");
+    btnAuto.onclick = () => {
+      if (timerScroll) {
+        clearInterval(timerScroll);
+        timerScroll = null;
+        btnAuto.textContent = "Auto-scroll: OFF";
+      } else {
+        timerScroll = setInterval(() => {
+          letraEl.scrollTop += 1;
+        }, 45);
+        btnAuto.textContent = "Auto-scroll: ON";
+      }
+    };
+
+    let deferredPrompt = null;
+    const btnInstalar = document.getElementById("btn-instalar");
+    const guiaIos = document.getElementById("guia-ios");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+    });
+    btnInstalar.onclick = async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        return;
+      }
+      const esIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      guiaIos.style.display = esIos ? "block" : "block";
+    };
+
+    // Reemplazá estos valores por los de tu proyecto en Firebase Console
+    const firebaseConfig = {
+      apiKey: "TU_API_KEY",
+      authDomain: "union-boquense-chat.firebaseapp.com",
+      databaseURL: "https://union-boquense-chat-default-rtdb.firebaseio.com",
+      projectId: "union-boquense-chat",
+      storageBucket: "union-boquense-chat.appspot.com",
+      messagingSenderId: "TU_SENDER_ID",
+      appId: "TU_APP_ID"
+    };
+
+    firebase.initializeApp(firebaseConfig);
+    const dbRef = firebase.database().ref("mensajes_union_boquense_v2");
+    const chatBox = document.getElementById("chat-mensajes");
+
+    dbRef.limitToLast(50).on("value", (snap) => {
+      chatBox.innerHTML = "";
+      snap.forEach((child) => {
+        const d = child.val() || {};
+        const div = document.createElement("div");
+        div.className = "msg";
+        const autor = document.createElement("div");
+        autor.className = "msg-autor";
+        autor.textContent = d.autor || "Integrante";
+        const texto = document.createElement("div");
+        texto.textContent = d.texto || "";
+        div.appendChild(autor);
+        div.appendChild(texto);
+        chatBox.appendChild(div);
+      });
+      chatBox.scrollTop = chatBox.scrollHeight;
+    });
+
+    document.getElementById("chat-form").onsubmit = (e) => {
+      e.preventDefault();
+      const nombreInput = document.getElementById("chat-nombre");
+      const textoInput = document.getElementById("chat-texto");
+      const autor = nombreInput.value.trim();
+      const texto = textoInput.value.trim();
+      if (!autor || !texto) return;
+      dbRef.push({ autor, texto, fecha: Date.now() });
+      textoInput.value = "";
+    };
+
+    renderLista();
+    seleccionarCancion(actual);
+  </script>
+</body>
+</html>
