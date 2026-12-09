@@ -206,7 +206,7 @@
 
   <main class="wrap grid">
     <section class="card">
-      <strong>Cancionero (20 temas)</strong>
+      <strong>Cancionero con audio (10 temas)</strong>
       <input id="buscador" type="text" placeholder="Buscar canción..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
       <div id="lista-canciones" class="lista-canciones"></div>
     </section>
@@ -233,75 +233,32 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script>
     const CANCIONES = [
-      "1. Y esto qué es ¿verdurita?", "2. Retirada", "3. Uno",
-      "4. Popurrí El Trapito y la Verdurita", "5. Mi Serenata Sincera",
-      "6. Mística del Barrio de La Boca", "7. Mi Barrio",
-      "8. Los Tenores - Funí Culí, Funí Culá", "9. Marcha del Trapito",
-      "10. Los Nenes 1", "11. El Trapito", "12. La Verdurita",
-      "13. Descriptiva", "14. Cumpleaños de La Boca", "15. Crítica",
-      "16. Canción de la Amistad", "17. Canción de Calle", "18. A que Sí",
-      "19. Bar Roma", "20. Popurrí de Infantiles"
+      "2. Retirada",
+      "3. Uno",
+      "5. Mi Serenata Sincera",
+      "6. Mística del Barrio de La Boca",
+      "8. Los Tenores - Funí Culí, Funí Culá",
+      "10. Los Nenes 1",
+      "15. Crítica",
+      "17. Canción de Calle",
+      "18. A que Sí",
+      "19. Bar Roma"
     ];
 
-    // Completá acá la ruta de cada archivo de audio en tu carpeta "audio/" del repositorio
     const AUDIOS = {
-      "1. Y esto qué es ¿verdurita?": "audio/01-y-esto-que-es-verdurita.mp3",
-      "2. Retirada": "",
-      "3. Uno": "",
-      "4. Popurrí El Trapito y la Verdurita": "",
-      "5. Mi Serenata Sincera": "",
-      "6. Mística del Barrio de La Boca": "",
-      "7. Mi Barrio": "",
-      "8. Los Tenores - Funí Culí, Funí Culá": "",
-      "9. Marcha del Trapito": "",
+      "2. Retirada": "audio/02-retirada.mp3",
+      "3. Uno": "audio/03-uno.mp3",
+      "5. Mi Serenata Sincera": "audio/05-mi-serenata-sincera.mp3",
+      "6. Mística del Barrio de La Boca": "audio/06-mistica-del-barrio-de-la-boca.mp3",
+      "8. Los Tenores - Funí Culí, Funí Culá": "audio/08-los-tenores-funi-culi-funi-cula.mp3",
       "10. Los Nenes 1": "audio/10-los-nenes-1.mp3",
-      "11. El Trapito": "",
-      "12. La Verdurita": "",
-      "13. Descriptiva": "",
-      "14. Cumpleaños de La Boca": "",
-      "15. Crítica": "",
-      "16. Canción de la Amistad": "",
-      "17. Canción de Calle": "",
-      "18. A que Sí": "",
-      "19. Bar Roma": "",
-      "20. Popurrí de Infantiles": ""
+      "15. Crítica": "audio/15-critica.mp3",
+      "17. Canción de Calle": "audio/17-cancion-de-calle.mp3",
+      "18. A que Sí": "audio/18-a-que-si.mp3",
+      "19. Bar Roma": "audio/19-bar-roma.mp3"
     };
 
     const LETRAS = {
-      "1. Y esto qué es ¿verdurita?": {
-        autor: "Letra y música: José Di Clemente",
-        texto: `Esto que os preguntareís
-es verdurita o es “carrota” pa´ comer…
-Los ojos van con gran afán
-detrás la roja zanahoria del querer…
-Del carnaval, recuerdo fiel
-¿quién la “carrota” comerá el cincuenta y seis?
-Y entre las chicas, de las más bonita
-es la verdurita que le causará placer.
-
-Y esto qué es ¿verdurita?
-es para las chicas bonitas,
-la “carrota” es para refrescarlas
-y nuestra pasión para adorarlas.
-Sigue el carnaval locamente
-haznos divertir buenamente,
-asnos que no quieren verduritas
-quieren con… quistas hacer.
-
-De Nardo fui hoy a comprar
-y el verdulero no hizo más que ponderar
-la verdurita que mostró
-y no era más que una “carrota” colosal.
-Mujeres vi, palidecer
-mirar con ansia la verdura angelical…
-Y hasta las viejas vi mirar con pena
-pues la edad condena hoy tan solo a recordar.
-
-Luego, cuando nos retiramos,
-A usted recordaremos,
-Por toda su bondad,
-Mayor felicidad…`
-      },
       "2. Retirada": {
         autor: "Repertorio Unión Boquense",
         texto: `Adiós adiós nos vamos ya
@@ -356,26 +313,6 @@ aquí se vivió la dolche vita,
 no le hagas caso a Satanás, 
 si no también sonás.`
       },
-      "4. Popurrí El Trapito y la Verdurita": {
-        autor: "Repertorio Unión Boquense",
-        texto: `Queremos la leche, leche bien fresquita,
-porque traemos latente, pechos llenos de alegría.
-Somos del "Trapito", la agrupación risueña,
-Que siempre se empeña, en brindar ratos de animación.
-Turna qui que semu / turna i natra vota
-cu e gambe a laia / e a facha sporca.
-Un pa de mustaci / suta da pipeta,
-e purtemu in testa / in capelin, belu pichin.
-………………………………………………………………….
-¿Y esto qué es, verdurita?
-es para las chicas bonitas,
-la carrota es para refrescarla,
-y nuestra pasión para adorarla,
-sigue el carnaval locamente,
-haznos divertir buenamente
-“asnos” que no quieren verdurita,
-quieren “conquista” hacer.`
-      },
       "5. Mi Serenata Sincera": {
         autor: "Repertorio Unión Boquense",
         texto: `Mi serenata sincera, te brindaré fiel Julieta,
@@ -419,23 +356,6 @@ custodios de esta hermosa tradición.
 INSTRUMENTOS
 LARARARA LARALARAR LARALARA`
       },
-      "7. Mi Barrio": {
-        autor: "Repertorio Unión Boquense",
-        texto: `La agrupación llega otra vez hasta aquí
-Para brindar un abrazo una canción
-Y al entonar lo hacemos con emoción
-Le traemos la alegría que el barrio nos legó
-porque en La Boca 
-La gente ama y desparrama su algarabía
-Vamos muchachos cantemos todos y demostremos nuestra alegría
-Este es mi barrio, barrio querido de lindas pibas llenas de amor
-Este es mi barrio es de La Boca al que Quinquela puso color.
-INTRUMENTOS
-Porque en La Boca la gente ama y desparrama su algarabía 
-Vamos muchachos cantemos todos y demostremos nuestra alegría
-Este es mi barrio, barrio querido de lindas pibas llenas de amor
-Este es mi barrio es de La Boca al que Quinquela puso color.`
-      },
       "8. Los Tenores - Funí Culí, Funí Culá": {
         autor: "Repertorio Unión Boquense",
         texto: `Nos vamos para el corso de Barracas, se suspendió, ¡¡que lo parió!!
@@ -454,24 +374,6 @@ Juntamos unos pesitos y entre todos fuimos al almacen, a comprar fernet.
 Guarda loco no te tropecés, que no se rompa la botella de fernet.
 Vamos a cantar, vamos a chupar, vamos a cantar, vamos a bailar.
 La Comparsa Unión Boquense va a salir de carnaval, la Comparsa Unión Boquense va a salir de carnaval.`
-      },
-      "9. Marcha del Trapito": {
-        autor: "Repertorio Unión Boquense",
-        texto: `Queremos la leche, leche bien fresquita,
-porque traemos latentes, pechos llenos de alegría.
-Somos del «Trapito», la agrupación risuena,
-que siempre se empeña en brindar ratos de animación.
-I (Bis) Queremos la leche, siempre repetimos.
-y nos dan un chupete, para poder divertirnos.
-Solo les deseamos, que se encuentren siempre
-como los dejamos en estos días de carnaval.
-Turna qui gue semu, turna i natra vota
-cu e gambe a´laia, e a facha sporca.
-Un pa de mustaci, suta da pipeta,
-e purtemu in testa, in capelin, belu pichin.
-TRADUCCIÓN AL CASTELLANO
-Otra vez volvimos / otra vez por fin / las piernas al aire / sucios de carmín.
-Un par de bigotes / bajo la nariz / en nuestra cabeza / un sombrerito chiquitín.`
       },
       "10. Los Nenes 1": {
         autor: "Repertorio Unión Boquense",
@@ -506,100 +408,6 @@ en este día de carnaval,
 para desearles alegría y buen humor
 a la barriada en que nació.`
       },
-      "11. El Trapito": {
-        autor: "Repertorio Unión Boquense",
-        texto: `Queremos la leche, Leche,
-Leche bien fresquita,
-porque traemos latente
-pechos llenos de alegría.
-Somos del "Trapito"
-la agrupación risueña,
-Que siempre se empeña
-en brindar ratos de animación.
-I (Bis)
-Queremos la leche, siempre repetimos.
-y nos dan un chupete, para poder divertirnos.
-Solo les deseamos que se encuentren siempre como los dejamos
-en estos días de carnaval.
-Turna qui que semu
-turna i natra vota
-cu e gambe a laia
-e a facha sporca.
-Un pa de mustaci
-suta da pipeta,
-e purtemu in testa
-in capelin, belu pichin.
-Otra vez volvimos
-otra vez por fin,
-las piernas al aire
-sucios de carmin.
-Un par de bigotes
-bajo la nariz,
-en nuestra cabeza
-un sombrerito chiquitin.`
-      },
-      "12. La Verdurita": {
-        autor: "Repertorio Unión Boquense",
-        texto: `¿Y esto qué es?, preguntaré,
-es verdurita o es carrota pa comer,
-los ojos van, con gran afán
-detrás e la roja zanahoria del querer.
-Del carnaval, recuerdo fiel,
-quien la carrota comerá el 56
-y entre las chicas, es la más bonita
-es la verdurita que le causará placer.
-ESTRIBILLO
-¿Y esto qué es, verdurita?
-es para las chicas bonitas,
-la carrota es para refrescarla,
-y nuestra pasión para adorarla,
-sigue el carnaval locamente,
-haznos divertir buenamente
-“asnos” que no quieren verdurita,
-quieren “conquista” hacer.`
-      },
-      "13. Descriptiva": {
-        autor: "Letra y música: Mario Rusos y Luis Brusone",
-        texto: `O Boca eterna la del Riachuelo
-sos nuestro barrio tradicional
-tenés escuela de alto vuelo
-con contenido espiritual.
-Tu geografía es muy sinuosa
-pues sube y baja de aquí o de allá
-eres bonita, eres graciosa
-en todo el mundo no hay otra igual.
-Tus plazas chicas y un gran museo
-y Caminito que lindo está, 
-un gran estadio para el recreo
-de multitudes que al fútbol van.
-Casas humildes todas de chapa
-multicolores que lindas son 
-patios y malvas rosas glicinas
-sueño ternura gracias y amor.
-Tu puente enorme mole de acero
-parece al cielo querer llegar
-para decirles a las estrellas
-que aquí vivimos para cantar.
-Cantina risas y algarabia
-todas las noches ruidosas son
-para tu escena telón de fondo
-fugaza y pizza y una canción.`
-      },
-      "14. Cumpleaños de La Boca": {
-        autor: "Repertorio Unión Boquense",
-        texto: `Hoy festeja su cumpleaños La Boca de El Riachuelo
-que fundaron con trabajo, con coraje, con empeño y pasión nuestros abuelos.
-Nuestro barrio de Emigrantes se forjó por sus desvelos, donde anclaron para siempre en los viejos conventillos sus amores y sus sueños.
-Esta es La Boca de Quinquela y Filiberto, Juan de Dios la hizo canciones y Benito las pintó, la que palpita con la mística bostera cuando juega la primera late toda la Rivera.
-Esta es La Boca de Quinquela y Filiberto, Juan de Dios la hizo canciones y Benito las pintó, con los colores de su mágica paleta con alegres pinceladas que su corazón soñó.
-Hoy tiramos festejando, la casa por la ventana, este veintitrés de agosto que está en nuestros corazones encendido de pasiones.
-Porque hoy cumple un nuevo año el barrio que los espera, están todos invitados y aunque llueva o haga frío en La Boca es primavera.
-Esta es la Boca de Quinquela y Filiberto, Juan de Dios la hizo canciones y Benito las pintó, la que palpita con la mística bostera cuando juega la primera late toda la Rivera.
-Esta es la Boca de Quinquela y Filiberto, Juan de Dios la hizo canciones y Benito las pintó, con los colores de su mágica paleta con alegres pinceladas que su corazón soñó.
-Barrio querido, Boca mía… que lo cumplas muy Feliz, Barrio querido Boca mía que lo cumplas muy Feliz.
-Que lo cumplas feliz, que lo cumplas feliz,
-que lo cumplas La Boca, que lo cumplas feliz.`
-      },
       "15. Crítica": {
         autor: "Repertorio Unión Boquense",
         texto: `Bajo las luces estamos nuevamente
@@ -614,33 +422,6 @@ sensacionales somos nosotros,
 muñecos del eterno carnaval
 que jamás en La Boca faltarán.
 Lara Lara laralala`
-      },
-      "16. Canción de la Amistad": {
-        autor: "Repertorio Unión Boquense",
-        texto: `Estamos todos no falta nadie
-hoy es un día fenomenal,
-pues festejamos ruidosamente
-la fiesta grande de la amistad.
-Este es mi barrio, el de La Boca
-que suerte loca pertenecer,
-a este barrio, a esta gente
-y a los presentes agradecer.
-Ya todo el coro juiciosamente
-se apresta pronto a vocalizar,
-para alegría de los presentes
-su lindo canto a entonar.
-O vieja Boca tú eres mi vida
-y en tus casitas de lata y zinc,
-cantemos todos de noche y día
-o vieja Boca por ti vivir.
-Para el que llega a este suelo
-con la esperanza de olvidar,
-tu rara magia le dan consuelo
-y en dos minutos feliz están.
-O vieja Boca tú eres mi vida
-y en tu casita de lata y zinc,
-cantemos todos de noche y día 
-o vieja Boca por ti vivir.`
       },
       "17. Canción de Calle": {
         autor: "Repertorio Unión Boquense",
@@ -698,62 +479,6 @@ No olviden nunca que en el Barrio de la Boca,
 fiel a su estilo siempre tan tradicional,
 y Unión Boquense con todos los vecinos
 festejaremos el Carnaval.`
-      },
-      "20. Popurrí de Infantiles": {
-        autor: "Repertorio Unión Boquense (Cancionero popular)",
-        texto: `Apaga luz, Mariluz,
-apaga luz, que ya no puedo dormir con tanta luz.
-Los borrachos en el cementerio juegan al mus.
-
-Tengo una vaca lechera,
-no es una vaca cualquiera,
-me da leche merengada,
-¡ay, qué vaca tan salada!
-
-Apaga luz, Mariluz,
-apaga luz, que ya no puedo dormir con tanta luz.
-Los borrachos en el cementerio juegan al mus.
-
-Dos y dos son cuatro,
-cuatro y dos son seis,
-seis y dos son ocho,
-y ocho, dieciséis,
-ocho, veinticuatro,
-y ocho, treinta y dos.
-Ánima bendita, me arrodillo en vos.
-
-Apaga luz, Mariluz,
-apaga luz, que ya no puedo dormir con tanta luz.
-Los borrachos en el cementerio juegan al mus.
-
-Sobre el puente de Avignon
-todos bailan, todos bailan.
-Sobre el puente de Avignon
-todos bailan y yo también.
-Hacen así, así las lavanderas,
-hacen así, así me gusta a mí.
-
-Sobre el puente de Avignon
-todos bailan, todos bailan.
-Sobre el puente de Avignon
-todos bailan y yo también.
-Hacen así, así las planchadoras,
-hacen así, así me gusta a mí.
-
-Apaga luz, Mariluz,
-apaga luz, que ya no puedo dormir con tanta luz.
-Los borrachos en el cementerio juegan al mus.
-
-Arroz con leche, me quiero casar
-con una señorita de San Nicolás,
-que sepa coser, que sepa bordar,
-que sepa abrir la puerta para ir a jugar.
-
-Apaga luz, Mariluz,
-apaga luz, que ya no puedo dormir con tanta luz.
-Los borrachos en el cementerio juegan al mus.
-
-Apaga luz, Mariluz...`
       }
     };
 
