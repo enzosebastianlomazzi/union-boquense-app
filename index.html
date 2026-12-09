@@ -21,7 +21,7 @@
       font-family: system-ui, -apple-system, sans-serif;
       background: var(--fondo);
       color: var(--texto);
-      line-height: 1.55;
+      line-height: 1.65;
     }
     header {
       background: linear-gradient(135deg, var(--azul-oscuro), var(--azul));
@@ -135,14 +135,13 @@
       background: #fbfcff;
       border: 1px solid var(--borde);
       border-radius: 10px;
-      padding: 24px 18px;
-      min-height: 260px;
-      max-height: 460px;
+      padding: 80px 20px;
+      min-height: 300px;
+      max-height: 480px;
       overflow-y: auto;
-      font-size: 1.08rem;
-      scroll-behavior: auto;
+      font-size: 1.12rem;
     }
-    .letra-box.grande { font-size: 1.38rem; }
+    .letra-box.grande { font-size: 1.42rem; }
     .letra-box.ensayo {
       background: #0b1320;
       color: #f8fafc;
@@ -150,27 +149,33 @@
     }
     .palabra {
       transition: color 0.12s ease, background-color 0.12s ease;
-      border-radius: 4px;
-      padding: 1px 4px;
+      border-radius: 5px;
+      padding: 2px 5px;
     }
     .palabra.activa {
-      background: #ff2a55;
-      color: #ffffff;
+      background: var(--amarillo);
+      color: #0c254a;
       font-weight: 800;
       text-decoration: underline;
-      text-underline-offset: 3px;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      box-shadow: 0 0 0 2px rgba(244, 180, 0, 0.35);
+    }
+    .letra-box.ensayo .palabra.activa {
+      background: #ff2a55;
+      color: #ffffff;
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 4px;
+      box-shadow: none;
     }
     .palabra.cantada {
-      color: var(--amarillo);
-    }
-    .letra-box:not(.ensayo) .palabra.cantada {
-      color: var(--azul);
-      font-weight: 600;
+      opacity: 0.72;
     }
     .creditos-rodantes {
       margin-top: 64px;
       padding-top: 24px;
-      padding-bottom: 80px;
+      padding-bottom: 100px;
       border-top: 1px dashed var(--borde);
       text-align: center;
       font-size: 0.95rem;
@@ -270,7 +275,7 @@
 
   <main class="wrap grid">
     <section class="card">
-      <strong>Cancionero con audio (10 temas)</strong>
+      <strong>Cancionero con audio (.mp3.mpeg)</strong>
       <input id="buscador" type="text" placeholder="Buscar canción o palabra..." style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--borde);border-radius:8px;" />
       <div id="lista-canciones" class="lista-canciones"></div>
     </section>
@@ -306,31 +311,20 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
   <script>
-    const CANCIONES = [
-      "2. Retirada",
-      "3. Uno",
-      "5. Mi Serenata Sincera",
-      "6. Mística del Barrio de La Boca",
-      "8. Los Tenores - Funí Culí, Funí Culá",
-      "10. Los Nenes 1",
-      "15. Crítica",
-      "17. Canción de Calle",
-      "18. A que Sí",
-      "19. Bar Roma"
-    ];
-
     const AUDIOS = {
-      "2. Retirada": "audio02-retirada.mp3.mpeg",
-      "3. Uno": "07 - UNO.mp3.mpeg",
-      "5. Mi Serenata Sincera": "14 - MI SERENATA SINCERA.mp3.mpeg",
-      "6. Mística del Barrio de La Boca": "12 - MISTICA DEL BARRIO DE LA BOCA.mp3.mpeg",
-      "8. Los Tenores - Funí Culí, Funí Culá": "10 - FUNI CULI FUNI CULA.mp3.mpeg",
-      "10. Los Nenes 1": "05 - LOS NENES 1.mp3.mpeg",
-      "15. Crítica": "21 CRITICA.mp3.mpeg",
-      "17. Canción de Calle": "01 - CANCIÓN DE LA CALLE.mp3.mpeg",
-      "18. A que Sí": "audio02-retirada.mp3.mpeg",
-      "19. Bar Roma": "19 - BAR ROMA.mp3.mpeg"
+      "01. Canción de la Calle": "01 - CANCIÓN DE LA CALLE.mp3.mpeg",
+      "02. Retirada": "audio02-retirada.mp3.mpeg",
+      "05. Los Nenes 1": "05 - LOS NENES 1.mp3.mpeg",
+      "07. Uno": "07 - UNO.mp3.mpeg",
+      "10. Funí Culí Funí Culá": "10 - FUNI CULI FUNI CULA.mp3.mpeg",
+      "12. Mística del Barrio de La Boca": "12 - MISTICA DEL BARRIO DE LA BOCA.mp3.mpeg",
+      "14. Mi Serenata Sincera": "14 - MI SERENATA SINCERA.mp3.mpeg",
+      "19. Bar Roma": "19 - BAR ROMA.mp3.mpeg",
+      "21. Crítica": "21 CRITICA.mp3.mpeg",
+      "23. Higiene de Arrabal": "23 - HIGIENE DE ARRABAL.mp3.mpeg"
     };
+
+    const CANCIONES = Object.keys(AUDIOS);
 
     const CREDITOS_POR_DEFECTO = [
       "Agrupación Humorística Coral y Musical Unión Boquense — La Boca",
@@ -338,71 +332,191 @@
       "Agradecimientos especiales a los integrantes, músicos y vecinos del barrio"
     ];
 
-    // Completá cada "texto" con la letra del ensayo y, si querés sincronía exacta, agregá words: [{ text, start, end }]
     const LETRAS = {
-      "2. Retirada": {
+      "01. Canción de la Calle": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 2. Retirada — completá aquí las estrofas de tu repertorio."
+        texto: `La comparsa Unión Boquense
+va a salir en carnaval,
+alegrando con sus canciones
+al barrio y a la ciudad.
+
+Estaremos en los corsos
+con mucha gracia y con fervor,
+somos del barrio de La Boca
+y lo llevamos en el corazón.
+
+Unión Boquense tiene ritmo y alegría
+Unión Boquense es respeto y amistad,
+la gente viene a la comparsa a
+divertirse y a desfilar en carnaval.`
       },
-      "3. Uno": {
+      "02. Retirada": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 3. Uno — completá aquí las estrofas de tu repertorio."
+        texto: `Adiós, adiós nos vamos ya
+nos despedimos otra vez,
+cantando así con emoción
+nos retiramos de esta reunión.
+
+El carnaval que Dios nos da
+es para todos en general,
+a divertirse con sana fe
+y así las penas se olvidarán.
+
+Unión Boquense ya se aleja
+Unión Boquense ya se va,
+alegrando en el camino
+al barrio y a la ciudad.`
       },
-      "5. Mi Serenata Sincera": {
+      "05. Los Nenes 1": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 5. Mi Serenata Sincera — completá aquí las estrofas de tu repertorio."
+        texto: `Unidos estamos todos el día de Carnaval
+deseándoles a los presentes
+mucha, mucha felicidad.
+
+La barra de Suárez y Caboto
+aquí se presentará,
+deseándoles a todos en general
+mucha, mucha felicidad.
+
+Queremos a nuestro club de todo corazón
+con fe, cariño y gran amor,
+y fiel al ideal de nuestra evocación
+que sea grande la ilusión.`
       },
-      "6. Mística del Barrio de La Boca": {
+      "07. Uno": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 6. Mística del Barrio de La Boca — completá aquí las estrofas de tu repertorio."
+        texto: `Uno deja todo el sueldo en casa
+y ni alcanza pa' morfar,
+ni para pagar la luz
+ni tampoco para el gas.
+
+Precios que se fueron a las nubes
+día a día todo sube
+sin ninguna explicación.
+
+Por eso yo te digo a vos
+capo familiar,
+no le hagas caso a Satanás
+si no también sonás.`
       },
-      "8. Los Tenores - Funí Culí, Funí Culá": {
+      "10. Funí Culí Funí Culá": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 8. Los Tenores - Funí Culí, Funí Culá — completá aquí las estrofas de tu repertorio."
+        texto: `Vamos a cantar, vamos a pasarla bien,
+vamos a cantar, vamos a bailar.
+La comparsa Unión Boquense
+va a salir de carnaval.
+
+Con alegría y con amistad
+en el barrio y la ciudad,
+la comparsa Unión Boquense
+va a salir de carnaval.`
       },
-      "10. Los Nenes 1": {
+      "12. Mística del Barrio de La Boca": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 10. Los Nenes 1 — completá aquí las estrofas de tu repertorio."
+        texto: `Fue cuna de emigrantes de viejos laburantes,
+de aquellos que buscando una ilusión
+surcaron por los mares con alma aventurera
+y el Riachuelo al fin los cobijó.
+
+La mística del barrio, del barrio de La Boca
+es fuego que alimenta el corazón,
+porque somos los hijos del barrio de La Boca
+custodios de esta hermosa tradición.`
       },
-      "15. Crítica": {
+      "14. Mi Serenata Sincera": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 15. Crítica — completá aquí las estrofas de tu repertorio."
-      },
-      "17. Canción de Calle": {
-        autor: "Repertorio Unión Boquense",
-        credits: CREDITOS_POR_DEFECTO,
-        words: [],
-        texto: "Letra de ensayo para 17. Canción de Calle — completá aquí las estrofas de tu repertorio."
-      },
-      "18. A que Sí": {
-        autor: "Repertorio Unión Boquense",
-        credits: CREDITOS_POR_DEFECTO,
-        words: [],
-        texto: "Letra de ensayo para 18. A que Sí — completá aquí las estrofas de tu repertorio."
+        texto: `Mi serenata sincera te brindaré fiel Julieta,
+ven un momento aquí afuera,
+quiero cantarte canciones
+de inspiración delicada.
+
+Y en esta noche estrellada
+no dejes solo al trovador,
+que en el barrio de La Boca
+nace el canto y el amor.`
       },
       "19. Bar Roma": {
         autor: "Repertorio Unión Boquense",
         credits: CREDITOS_POR_DEFECTO,
+        words: [
+          { text: "Llegaron", start: 0.25, end: 0.72 },
+          { text: "ya,", start: 0.74, end: 0.98 },
+          { text: "ya", start: 1.00, end: 1.20 },
+          { text: "están", start: 1.22, end: 1.55 },
+          { text: "aquí,", start: 1.57, end: 1.90 },
+          { text: "los", start: 1.92, end: 2.10 },
+          { text: "de", start: 2.12, end: 2.28 },
+          { text: "este", start: 2.30, end: 2.55 },
+          { text: "barrio", start: 2.57, end: 2.95 },
+          { text: "tan", start: 2.97, end: 3.18 },
+          { text: "gentil,", start: 3.20, end: 3.70 },
+          { text: "ya", start: 3.72, end: 3.92 },
+          { text: "están", start: 3.94, end: 4.25 },
+          { text: "aquí", start: 4.27, end: 4.58 },
+          { text: "llegaron", start: 4.60, end: 5.05 },
+          { text: "ya,", start: 5.07, end: 5.30 },
+          { text: "para", start: 5.32, end: 5.55 },
+          { text: "brindarnos", start: 5.57, end: 6.10 },
+          { text: "su", start: 6.12, end: 6.30 },
+          { text: "emoción.", start: 6.32, end: 7.05 }
+        ],
+        texto: `Llegaron ya, ya están aquí, los de este barrio tan gentil, ya están aquí llegaron ya, para brindarnos su emoción.
+
+Esta es la peña amigos del bar Roma
+que con sus versos quiere homenajear
+a los vecinos, cantores y amigos
+que hacen grande a nuestro lugar.
+
+No olviden nunca que en el Barrio de la Boca,
+fiel a su estilo siempre tan tradicional,
+y Unión Boquense con todos los vecinos
+festejaremos el Carnaval.`
+      },
+      "21. Crítica": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
         words: [],
-        texto: "Letra de ensayo para 19. Bar Roma — completá aquí las estrofas de tu repertorio."
+        texto: `Bajo las luces estamos nuevamente,
+traemos alegría y el corazón contento.
+Somos muchachos del barrio de La Boca
+que en esta esquina queremos cantar.
+
+Los nenes de Suárez y Caboto
+somos nosotros, somos nosotros,
+pintados de fiesta y fantasía
+les contagiamos nuestra alegría.`
+      },
+      "23. Higiene de Arrabal": {
+        autor: "Repertorio Unión Boquense",
+        credits: CREDITOS_POR_DEFECTO,
+        words: [],
+        texto: `Con alegría y con buen humor
+llega el canto de nuestro arrabal,
+compartiendo versos y amistad
+en cada esquina del carnaval.
+
+Unión Boquense dice presente
+con el corazón en la canción,
+llevando el alma de nuestra gente
+a cada rincón.`
       }
     };
 
-    const BASE_PX_SEG = 14;
+    const BASE_PX_SEG = 12;
 
     const listaEl = document.getElementById("lista-canciones");
     const buscadorEl = document.getElementById("buscador");
@@ -430,6 +544,20 @@
     let palabrasSpan = [];
     let tiemposPalabras = [];
     let indicePalabraActual = -1;
+    let usuarioMovioScrollReciente = false;
+    let timerScrollUsuario = null;
+
+    letraEl.addEventListener("wheel", () => {
+      usuarioMovioScrollReciente = true;
+      clearTimeout(timerScrollUsuario);
+      timerScrollUsuario = setTimeout(() => { usuarioMovioScrollReciente = false; }, 3500);
+    }, { passive: true });
+
+    letraEl.addEventListener("touchstart", () => {
+      usuarioMovioScrollReciente = true;
+      clearTimeout(timerScrollUsuario);
+      timerScrollUsuario = setTimeout(() => { usuarioMovioScrollReciente = false; }, 3500);
+    }, { passive: true });
 
     function obtenerEntradaCancion(tema) {
       return LETRAS[tema] || {
@@ -565,13 +693,13 @@
         const spanActual = palabrasSpan[indice];
         spanActual.classList.add("activa");
 
-        if (scrollActivo) {
+        if (scrollActivo && !usuarioMovioScrollReciente) {
           const rectCaja = letraEl.getBoundingClientRect();
           const rectPalabra = spanActual.getBoundingClientRect();
-          const margenInferior = rectCaja.bottom - 55;
-          const margenSuperior = rectCaja.top + 45;
+          const zonaBaja = rectCaja.bottom - 90;
+          const zonaAlta = rectCaja.top + 80;
 
-          if (rectPalabra.bottom > margenInferior || rectPalabra.top < margenSuperior) {
+          if (rectPalabra.bottom > zonaBaja || rectPalabra.top < zonaAlta) {
             spanActual.scrollIntoView({ block: "center", behavior: "smooth" });
           }
         }
@@ -598,7 +726,7 @@
       }
 
       if (tiempoSeg < 0.5) return -1;
-      const estimado = Math.floor((tiempoSeg - 0.5) * 1.25);
+      const estimado = Math.floor((tiempoSeg - 0.5) * 1.15);
       return Math.max(0, Math.min(estimado, palabrasSpan.length - 1));
     }
 
@@ -618,7 +746,7 @@
       if (audioActivo) {
         sincronizarPistas(false);
         actualizarKaraokeEnAudio();
-      } else if (scrollActivo) {
+      } else if (scrollActivo && !usuarioMovioScrollReciente) {
         const mult = Number(selVelocidad.value) || 1.0;
         acumuladoPx += BASE_PX_SEG * mult * dtSeg;
         const enterosPx = Math.trunc(acumuladoPx);
@@ -697,6 +825,7 @@
       tituloEl.textContent = tema;
       const entrada = obtenerEntradaCancion(tema);
       autorEl.textContent = entrada.autor || "Repertorio Unión Boquense";
+      usuarioMovioScrollReciente = false;
       prepararKaraoke(entrada);
       cargarPistaCancion(tema, { reiniciarPosicion: true });
       renderLista(buscadorEl.value);
